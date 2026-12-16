@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Simple To Do",
+    "name": "TidyDay",
     "slug": "todo-expo",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -44,10 +44,11 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#2564cf",
+          "backgroundColor": "#0e7490",
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

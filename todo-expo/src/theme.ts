@@ -1,5 +1,113 @@
 import { Platform } from 'react-native';
 
+export interface ScenicTheme {
+  id: string;
+  name: string;
+  category: 'soothing' | 'contrast';
+  accent: string;
+  stops: readonly [string, string, string];
+  sun: string;
+  hill1: string;
+  hill2: string;
+}
+
+export const CURATED_THEMES: ScenicTheme[] = [
+  // 5 Soothing Themes
+  {
+    id: 'tidyday-dawn',
+    name: 'TidyDay Dawn',
+    category: 'soothing',
+    accent: '#0E7490',
+    stops: ['#1E3C72', '#0E7490', '#F59E0B'],
+    sun: '#FDE68A',
+    hill1: 'rgba(15,35,66,0.24)',
+    hill2: 'rgba(15,35,66,0.40)',
+  },
+  {
+    id: 'alpine-mist',
+    name: 'Alpine Mist',
+    category: 'soothing',
+    accent: '#2D6A4F',
+    stops: ['#1B4332', '#2D6A4F', '#74C69D'],
+    sun: '#D8F3DC',
+    hill1: 'rgba(12,36,24,0.25)',
+    hill2: 'rgba(12,36,24,0.42)',
+  },
+  {
+    id: 'seafoam-breeze',
+    name: 'Seafoam Breeze',
+    category: 'soothing',
+    accent: '#2A9D8F',
+    stops: ['#0F4C5C', '#2A9D8F', '#E9C46A'],
+    sun: '#FEF3C7',
+    hill1: 'rgba(10,45,54,0.24)',
+    hill2: 'rgba(10,45,54,0.40)',
+  },
+  {
+    id: 'twilight-lavender',
+    name: 'Twilight Lavender',
+    category: 'soothing',
+    accent: '#5A4E7C',
+    stops: ['#3C1642', '#5A4E7C', '#B8B8D1'],
+    sun: '#EDE9FE',
+    hill1: 'rgba(35,16,46,0.25)',
+    hill2: 'rgba(35,16,46,0.42)',
+  },
+  {
+    id: 'warm-linen',
+    name: 'Warm Linen',
+    category: 'soothing',
+    accent: '#9C6644',
+    stops: ['#4A3728', '#9C6644', '#DDB892'],
+    sun: '#FEF3C7',
+    hill1: 'rgba(46,32,20,0.25)',
+    hill2: 'rgba(46,32,20,0.42)',
+  },
+  // 4 High-Contrast Themes
+  {
+    id: 'donespark',
+    name: 'DoneSpark',
+    category: 'contrast',
+    accent: '#E11D48',
+    stops: ['#312E81', '#E11D48', '#F97316'],
+    sun: '#FACC15',
+    hill1: 'rgba(24,20,56,0.30)',
+    hill2: 'rgba(24,20,56,0.48)',
+  },
+  {
+    id: 'cobalt-volt',
+    name: 'Cobalt Volt',
+    category: 'contrast',
+    accent: '#2563EB',
+    stops: ['#0F172A', '#2563EB', '#06B6D4'],
+    sun: '#A3E635',
+    hill1: 'rgba(10,16,34,0.30)',
+    hill2: 'rgba(10,16,34,0.50)',
+  },
+  {
+    id: 'crimson-ember',
+    name: 'Crimson Ember',
+    category: 'contrast',
+    accent: '#B91C1C',
+    stops: ['#18181B', '#B91C1C', '#F59E0B'],
+    sun: '#FEF08A',
+    hill1: 'rgba(20,14,16,0.30)',
+    hill2: 'rgba(20,14,16,0.48)',
+  },
+  {
+    id: 'emerald-punch',
+    name: 'Emerald Punch',
+    category: 'contrast',
+    accent: '#059669',
+    stops: ['#052E16', '#059669', '#84CC16'],
+    sun: '#FDE047',
+    hill1: 'rgba(5,32,16,0.30)',
+    hill2: 'rgba(5,32,16,0.48)',
+  },
+];
+
+export const DEFAULT_MY_DAY_THEME = CURATED_THEMES[0]; // TidyDay Dawn
+
 export const LIST_COLORS = [
   { name: 'Cobalt Blue', hex: '#2564cf', grad: ['#3b7be3', '#1d4ea3'] as const },
   { name: 'Sky Blue', hex: '#0078d4', grad: ['#2b9df4', '#005a9e'] as const },
@@ -23,7 +131,26 @@ export const LIST_COLORS = [
   { name: 'Slate', hex: '#475569', grad: ['#64748b', '#1e293b'] as const },
 ];
 
-export const MY_DAY_GRADIENT = ['#2b5876', '#4e4376'] as const;
+export const MY_DAY_GRADIENT = ['#1E3C72', '#0E7490'] as const;
+
+export function findScenicTheme(hex: string | undefined): ScenicTheme {
+  const curated = CURATED_THEMES.find(t => t.accent.toLowerCase() === (hex ?? '').toLowerCase());
+  if (curated) return curated;
+  const lc = LIST_COLORS.find(c => c.hex.toLowerCase() === (hex ?? '').toLowerCase());
+  if (lc) {
+    return {
+      id: lc.name.toLowerCase(),
+      name: lc.name,
+      category: 'soothing',
+      accent: lc.hex,
+      stops: [lc.grad[0], lc.hex, lc.grad[1]],
+      sun: '#FDE68A',
+      hill1: 'rgba(15,23,42,0.20)',
+      hill2: 'rgba(15,23,42,0.36)',
+    };
+  }
+  return DEFAULT_MY_DAY_THEME;
+}
 
 export function getListGradient(hex: string | undefined, dark: boolean): readonly [string, string] {
   if (dark) return ['#1c1c21', '#141417'];
@@ -32,27 +159,27 @@ export function getListGradient(hex: string | undefined, dark: boolean): readonl
 }
 
 export const colors = {
-  bg: '#f3f2f1',
+  bg: '#f4f5f7',
   card: '#ffffff',
-  text: '#111111',
-  muted: '#777777',
-  accent: '#2564cf',
+  text: '#141a24',
+  muted: '#6c788a',
+  accent: '#0E7490',
   danger: '#c4314b',
-  star: '#bbbbbb',
-  border: '#e5e4e2',
+  star: '#c0c8d4',
+  border: '#e2e6ed',
 };
 
 export function getPalette(dark: boolean) {
   if (!dark) return colors;
   return {
-    bg: '#161618',
-    card: '#242428',
-    text: '#f3f2f1',
-    muted: '#9d9da6',
-    accent: '#5b8ef4',
+    bg: '#12151c',
+    card: '#1c212b',
+    text: '#f1f5f9',
+    muted: '#8b97a8',
+    accent: '#2dd4bf',
     danger: '#f26d7d',
-    star: '#6e6e77',
-    border: '#323238',
+    star: '#6e7787',
+    border: '#2b3240',
   };
 }
 

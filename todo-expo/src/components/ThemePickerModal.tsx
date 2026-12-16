@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
 import { Ionicons } from '@expo/vector-icons';
-import { LIST_COLORS, getListGradient, getPalette } from '../theme';
+import { CURATED_THEMES, LIST_COLORS, findScenicTheme, getPalette } from '../theme';
+import { ScenicBackground } from './ScenicBackground';
 
 interface Props {
   visible: boolean;
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function ThemePickerModal({
-  visible, listName, initialColor = '#2564cf', initialImage, darkMode, onClose, onSave,
+  visible, listName, initialColor = '#0E7490', initialImage, darkMode, onClose, onSave,
 }: Props) {
   const pal = getPalette(darkMode);
   const [color, setColor] = useState(initialColor);
@@ -25,13 +25,14 @@ export function ThemePickerModal({
 
   useEffect(() => {
     if (visible) {
-      setColor(initialColor || '#2564cf');
+      setColor(initialColor || '#0E7490');
       setBgImage(initialImage);
     }
   }, [visible, initialColor, initialImage]);
 
-  const activeTheme = LIST_COLORS.find(c => c.hex === color) ?? LIST_COLORS[0];
-  const grad = getListGradient(color, darkMode);
+  const activeScenic = findScenicTheme(color);
+  const soothing = CURATED_THEMES.filter(t => t.category === 'soothing');
+  const contrast = CURATED_THEMES.filter(t => t.category === 'contrast');
 
   const pickImage = async () => {
     try {
@@ -49,7 +50,7 @@ export function ThemePickerModal({
             new File(uri).copy(dest);
             uri = dest.uri;
           } catch {
-            // Fall back to picked URI if copy fails
+            // Fall back to picked URI
           }
         }
         setBgImage(uri);
@@ -66,8 +67,8 @@ export function ThemePickerModal({
       <View style={[s.pvCard, { backgroundColor: pal.card }]}>
         <View style={[s.pvCircle, { borderColor: color }]} />
         <View style={{ flex: 1 }}>
-          <Text style={[s.pvTask, { color: pal.text }]}>Review Q1 priorities</Text>
-          <Text style={[s.pvMeta, { color: pal.muted }]}>Today · 1 of 2</Text>
+          <Text style={[s.pvTask, { color: pal.text }]}>Plan Q1 priorities</Text>
+          <Text style={[s.pvMeta, { color: pal.muted }]}>Today · 1 of 3</Text>
         </View>
         <Ionicons name="star" size={14} color={color} />
       </View>
@@ -75,13 +76,34 @@ export function ThemePickerModal({
         <View style={[s.pvCircle, { borderColor: color, backgroundColor: color }]}>
           <Ionicons name="checkmark" size={10} color="#fff" />
         </View>
-        <Text style={[s.pvTask, { color: pal.muted, textDecorationLine: 'line-through', flex: 1 }]}>Send summary</Text>
+        <Text style={[s.pvTask, { color: pal.muted, textDecorationLine: 'line-through', flex: 1 }]}>Morning walk</Text>
         <Ionicons name="star-outline" size={14} color={pal.star} />
       </View>
       <View style={[s.pvInput, { backgroundColor: darkMode ? pal.card : '#ffffffeb' }]}>
         <Ionicons name="add" size={14} color={color} />
         <Text style={{ color: pal.muted, fontSize: 11 }}>Add a task</Text>
       </View>
+    </View>
+  );
+
+  const CuratedRow = ({ items }: { items: typeof CURATED_THEMES }) => (
+    <View style={s.curatedGrid}>
+      {items.map(th => {
+        const selected = color.toLowerCase() === th.accent.toLowerCase() && !bgImage;
+        return (
+          <Pressable
+            key={th.id}
+            onPress={() => { setColor(th.accent); setBgImage(undefined); }}
+            style={[s.curatedChip, { borderColor: selected ? th.accent : pal.border, backgroundColor: pal.bg }]}
+          >
+            <View style={[s.chipDot, { backgroundColor: th.stops[0] }]}>
+              <View style={[s.chipInnerDot, { backgroundColor: th.accent }]} />
+            </View>
+            <Text style={[s.chipTxt, { color: pal.text }]} numberOfLines={1}>{th.name}</Text>
+            {selected && <Ionicons name="checkmark-circle" size={15} color={th.accent} />}
+          </Pressable>
+        );
+      })}
     </View>
   );
 
@@ -92,26 +114,22 @@ export function ThemePickerModal({
           <View style={[s.handle, { backgroundColor: pal.border }]} />
           <View style={s.headerRow}>
             <Text style={[s.title, { color: pal.text }]}>Theme & Background</Text>
-            <Text style={[s.themeName, { color }]}>{bgImage ? 'Custom photo' : activeTheme.name}</Text>
+            <Text style={[s.themeName, { color }]}>{bgImage ? 'Custom photo' : activeScenic.name}</Text>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 500 }}>
-            {/* Live mini app preview */}
             <View style={s.previewFrame}>
               {bgImage ? (
                 <ImageBackground source={{ uri: bgImage }} style={s.previewFill} resizeMode="cover">
-                  <View style={s.scrim}>
-                    <PreviewContent />
-                  </View>
+                  <View style={s.scrim}><PreviewContent /></View>
                 </ImageBackground>
               ) : (
-                <LinearGradient colors={grad} style={s.previewFill}>
+                <ScenicBackground accentHex={color} darkMode={darkMode}>
                   <PreviewContent />
-                </LinearGradient>
+                </ScenicBackground>
               )}
             </View>
 
-            {/* Upload / Clear background image */}
             <View style={s.imgRow}>
               <Pressable style={[s.imgBtn, { backgroundColor: pal.bg, borderColor: pal.border }]} onPress={pickImage}>
                 <Ionicons name="image-outline" size={17} color={color} />
@@ -126,11 +144,16 @@ export function ThemePickerModal({
               )}
             </View>
 
-            {/* 20 Color themes */}
-            <Text style={[s.sec, { color: pal.muted }]}>20 COLOR THEMES</Text>
+            <Text style={[s.sec, { color: pal.muted }]}>5 SOOTHING THEMES</Text>
+            <CuratedRow items={soothing} />
+
+            <Text style={[s.sec, { color: pal.muted }]}>4 HIGH-CONTRAST THEMES</Text>
+            <CuratedRow items={contrast} />
+
+            <Text style={[s.sec, { color: pal.muted }]}>20 COLOR SWATCHES</Text>
             <View style={s.grid}>
               {LIST_COLORS.map(c => {
-                const selected = color === c.hex && !bgImage;
+                const selected = color.toLowerCase() === c.hex.toLowerCase() && !bgImage;
                 return (
                   <Pressable
                     key={c.hex}
@@ -162,7 +185,7 @@ export function ThemePickerModal({
 
 const s = StyleSheet.create({
   sheetBg: { flex: 1, backgroundColor: '#0005', justifyContent: 'flex-end' },
-  sheetCard: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 28, maxHeight: '88%' },
+  sheetCard: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 28, maxHeight: '90%' },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 12 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   title: { fontSize: 18, fontWeight: '700' },
@@ -182,9 +205,14 @@ const s = StyleSheet.create({
   imgBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 10, borderWidth: 1, paddingVertical: 10 },
   imgBtnTxt: { fontSize: 13.5, fontWeight: '600' },
   clearBtn: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center' },
-  sec: { fontSize: 11.5, fontWeight: '600', marginBottom: 8, letterSpacing: 0.5 },
+  sec: { fontSize: 11.5, fontWeight: '600', marginTop: 8, marginBottom: 6, letterSpacing: 0.5 },
+  curatedGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
+  curatedChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  chipDot: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  chipInnerDot: { width: 8, height: 8, borderRadius: 4 },
+  chipTxt: { fontSize: 12.5, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
-  swatch: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  swatch: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   swatchOn: { borderWidth: 3, borderColor: '#fff' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 18, marginTop: 12 },
   actTxt: { fontSize: 15 },

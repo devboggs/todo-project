@@ -45,7 +45,17 @@ export function Star({ on, accent, onPress }: { on: boolean; accent?: string; on
 
 const SWIPE_THRESHOLD = 56;
 
-export function TaskRow({ task, accent, square, onOpen }: { task: Task; accent?: string; square?: boolean; onOpen: () => void }) {
+export function TaskRow({
+  task, accent, square, selectionMode, selected, onToggleSelect, onOpen,
+}: {
+  task: Task;
+  accent?: string;
+  square?: boolean;
+  selectionMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
+  onOpen: () => void;
+}) {
   const { data, dispatch } = useStore();
   const pal = getPalette((data.settings ?? DEFAULT_SETTINGS).darkMode);
   const listName = data.lists.find(l => l.id === task.listId)?.name ?? '';
@@ -58,7 +68,8 @@ export function TaskRow({ task, accent, square, onOpen }: { task: Task; accent?:
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onMoveShouldSetPanResponder: (_e, g) =>
+          !selectionMode && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
         onPanResponderMove: (_e, g) => {
           dragX.setValue(Math.max(-96, Math.min(96, g.dx)));
         },
@@ -76,22 +87,37 @@ export function TaskRow({ task, accent, square, onOpen }: { task: Task; accent?:
           Animated.spring(dragX, { toValue: 0, useNativeDriver: false }).start();
         },
       }),
-    [task.id, task.done, dispatch]
+    [selectionMode, task.id, task.done, dispatch]
   );
 
   const bgColor = dragX.interpolate({
     inputRange: [-80, 0, 80],
     outputRange: ['#c4314b', pal.card, '#107c10'],
   });
+  const leftOpacity = dragX.interpolate({ inputRange: [0, 18, 56], outputRange: [0, 0.7, 1], extrapolate: 'clamp' });
+  const rightOpacity = dragX.interpolate({ inputRange: [-56, -18, 0], outputRange: [1, 0.7, 0], extrapolate: 'clamp' });
 
   return (
     <Animated.View style={[s.swipeWrap, { backgroundColor: bgColor }]}>
+      <View style={s.railRow} pointerEvents="none">
+        <Animated.View style={[s.railIcon, { opacity: leftOpacity }]}>
+          <Ionicons name="checkmark" size={20} color="#fff" />
+        </Animated.View>
+        <Animated.View style={[s.railIcon, { opacity: rightOpacity }]}>
+          <Ionicons name="arrow-undo" size={18} color="#fff" />
+        </Animated.View>
+      </View>
+
       <Animated.View
         {...pan.panHandlers}
         style={[s.row, { backgroundColor: pal.card, transform: [{ translateX: dragX }] }, cardShadow]}
       >
-        <Check done={task.done} accent={accent} square={square} onPress={() => dispatch({ type: 'toggleDone', id: task.id })} />
-        <Pressable style={{ flex: 1 }} onPress={onOpen}>
+        {selectionMode ? (
+          <Check done={!!selected} accent={accent} square onPress={() => onToggleSelect?.()} />
+        ) : (
+          <Check done={task.done} accent={accent} square={square} onPress={() => dispatch({ type: 'toggleDone', id: task.id })} />
+        )}
+        <Pressable style={{ flex: 1 }} onPress={selectionMode ? onToggleSelect : onOpen}>
           <Text style={[s.title, { color: pal.text }, task.done && s.doneText]}>{task.title}</Text>
           <View style={s.metaRow}>
             {!!listName && <Text style={[s.meta, { color: pal.muted }]}>{listName}</Text>}
@@ -122,14 +148,18 @@ export function TaskRow({ task, accent, square, onOpen }: { task: Task; accent?:
             )}
           </View>
         </Pressable>
-        <Star on={task.important} accent={accent} onPress={() => dispatch({ type: 'updateTask', id: task.id, patch: { important: !task.important } })} />
+        {!selectionMode && (
+          <Star on={task.important} accent={accent} onPress={() => dispatch({ type: 'updateTask', id: task.id, patch: { important: !task.important } })} />
+        )}
       </Animated.View>
     </Animated.View>
   );
 }
 
 const s = StyleSheet.create({
-  swipeWrap: { borderRadius: 10, marginBottom: 6, overflow: 'hidden' },
+  swipeWrap: { borderRadius: 10, marginBottom: 6, overflow: 'hidden', position: 'relative' },
+  railRow: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 },
+  railIcon: { alignItems: 'center', justifyContent: 'center' },
   row: { borderRadius: 10, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   chk: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   chkSquare: { borderRadius: 5 },
