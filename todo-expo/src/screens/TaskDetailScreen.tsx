@@ -1,0 +1,232 @@
+import React, { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import { Ionicons } from '@expo/vector-icons';
+import { DEFAULT_SETTINGS, SMART, isAttachmentWithinLimit, useStore } from '../store';
+import { Check, Star, animateLayout } from '../components/TaskRow';
+import { DateTimePickerField } from '../components/DateTimePickerField';
+import { cardShadow, getPalette } from '../theme';
+import type { Repeat, Route, SmartKey, Task } from '../types';
+
+const REPEATS: Repeat[] = ['', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
+
+export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: { smart?: SmartKey; listId?: string }; go: (r: Route) => void }) {
+  const { data, dispatch } = useStore();
+  const cfg = { ...DEFAULT_SETTINGS, ...data.settings };
+  const pal = getPalette(cfg.darkMode);
+
+  const [step, setStep] = useState('');
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [attachErr, setAttachErr] = useState('');
+
+  const t = data.tasks.find(x => x.id === taskId);
+  const back = () => go({ name: 'list', ...from });
+  if (!t) { return <Pressable onPress={back}><Text style={[s.back, { color: pal.accent }]}>‹ Back</Text></Pressable>; }
+
+  const patch = (p: Partial<Task>) => dispatch({ type: 'updateTask', id: t.id, patch: p });
+  const backName = from.listId ? data.lists.find(l => l.id === from.listId)?.name : SMART.find(m => m.key === from.smart)?.name;
+  const listName = data.lists.find(l => l.id === t.listId)?.name ?? 'Tasks';
+  const myDay = t.myDayDate === new Date().toISOString().slice(0, 10);
+  const doneSteps = t.steps.filter(x => x.done).length;
+
+  const attachFile = async () => {
+    setAttachErr('');
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
+      if (!res.canceled && res.assets?.[0]) {
+        const a = res.assets[0];
+        if (!isAttachmentWithinLimit(a.size, cfg.maxAttachmentMB)) {
+          const limitLabel = cfg.maxAttachmentMB >= 1024 ? '1 GB' : `${cfg.maxAttachmentMB} MB`;
+          const msg = `"${a.name}" exceeds the ${limitLabel} attachment limit (adjustable in Settings).`;
+          setAttachErr(msg);
+          if (Platform.OS !== 'web') Alert.alert('File too large', msg);
+          return;
+        }
+        animateLayout();
+        dispatch({
+          type: 'addAttachment',
+          id: t.id,
+          attachment: {
+            id: Date.now().toString(36),
+            name: a.name,
+            uri: a.uri,
+            size: a.size,
+            mimeType: a.mimeType,
+          },
+        });
+      }
+    } catch {
+      // Cancelled or unsupported
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={s.nav}>
+        <Pressable style={s.backBtn} onPress={back}>
+          <Ionicons name="chevron-back" size={20} color={pal.accent} />
+          <Text style={[s.back, { color: pal.accent }]}>{backName ?? 'Back'}</Text>
+        </Pressable>
+        <Star on={t.important} onPress={() => patch({ important: !t.important })} />
+      </View>
+
+      <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
+        <View style={[s.fld, { backgroundColor: pal.card }, cardShadow]}>
+          <Check done={t.done} onPress={() => dispatch({ type: 'toggleDone', id: t.id })} />
+          <TextInput style={[s.titleIn, { color: pal.text }]} value={t.title} onChangeText={v => patch({ title: v })} />
+        </View>
+
+        {t.steps.length > 0 && (
+          <Text style={[s.sec, { color: pal.muted }]}>STEPS · {doneSteps} of {t.steps.length}</Text>
+        )}
+
+        {t.steps.map(x => (
+          <View key={x.id} style={[s.fld, { backgroundColor: pal.card }, cardShadow]}>
+            <Check done={x.done} onPress={() => dispatch({ type: 'toggleStep', id: t.id, stepId: x.id })} />
+            <TextInput
+              style={[s.stepIn, { color: pal.text }, x.done && { textDecorationLine: 'line-through', color: '#999' }]}
+              value={x.text}
+              onChangeText={v => dispatch({ type: 'updateStep', id: t.id, stepId: x.id, text: v })}
+            />
+            <Pressable onPress={() => { animateLayout(); dispatch({ type: 'promoteStep', id: t.id, stepId: x.id }); }} hitSlop={8} accessibilityLabel="Promote step to task">
+              <Ionicons name="arrow-up-circle-outline" size={18} color={pal.accent} />
+            </Pressable>
+            <Pressable onPress={() => { animateLayout(); dispatch({ type: 'deleteStep', id: t.id, stepId: x.id }); }} hitSlop={8} accessibilityLabel="Delete step">
+              <Ionicons name="close" size={18} color={pal.muted} />
+            </Pressable>
+          </View>
+        ))}
+
+        <View style={[s.fld, { backgroundColor: pal.card }, cardShadow]}>
+          <Ionicons name="add" size={18} color={pal.accent} />
+          <TextInput
+            style={[s.stepIn, { color: pal.text }]}
+            placeholder="Next step"
+            placeholderTextColor={pal.muted}
+            value={step}
+            onChangeText={setStep}
+            onSubmitEditing={() => {
+              if (step.trim()) {
+                animateLayout();
+                dispatch({ type: 'addStep', id: t.id, text: step.trim() });
+                setStep('');
+              }
+            }}
+          />
+        </View>
+
+        <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => patch({ myDayDate: myDay ? '' : new Date().toISOString().slice(0, 10) })}>
+          <Ionicons name="sunny-outline" size={18} color={myDay ? pal.accent : pal.muted} />
+          <Text style={[s.fldTxt, { color: myDay ? pal.accent : pal.text }]}>
+            {myDay ? 'Added to My Day' : 'Add to My Day'}
+          </Text>
+        </Pressable>
+
+        <DateTimePickerField
+          mode="time"
+          value={t.reminder}
+          display={t.reminder ? `Remind me at ${t.reminder}` : 'Remind me'}
+          onChange={v => patch({ reminder: v })}
+        />
+
+        <DateTimePickerField
+          mode="date"
+          value={t.due}
+          display={t.due ? `Due ${t.due}` : 'Add due date'}
+          onChange={v => patch({ due: v })}
+        />
+
+        <Pressable
+          style={[s.fld, { backgroundColor: pal.card }, cardShadow]}
+          onPress={() => patch({ repeat: REPEATS[(REPEATS.indexOf(t.repeat) + 1) % REPEATS.length] })}
+        >
+          <Ionicons name="repeat-outline" size={18} color={t.repeat ? pal.accent : pal.muted} />
+          <Text style={[s.fldTxt, { color: t.repeat ? pal.accent : pal.text }]}>
+            {t.repeat ? `Repeats ${t.repeat.toLowerCase()}` : 'Repeat'}
+          </Text>
+        </Pressable>
+
+        <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => setMoveOpen(true)}>
+          <Ionicons name="folder-outline" size={18} color={pal.muted} />
+          <Text style={[s.fldTxt, { color: pal.text }]}>List: {listName}</Text>
+        </Pressable>
+
+        {(t.attachments ?? []).map(a => (
+          <View key={a.id} style={[s.fld, { backgroundColor: pal.card }, cardShadow]}>
+            <Ionicons name="document-attach-outline" size={18} color={pal.accent} />
+            <Text style={[s.fldTxt, { color: pal.text, flex: 1 }]}>{a.name}</Text>
+            <Pressable onPress={() => { animateLayout(); dispatch({ type: 'removeAttachment', id: t.id, attachmentId: a.id }); }} hitSlop={8}>
+              <Ionicons name="close" size={18} color={pal.muted} />
+            </Pressable>
+          </View>
+        ))}
+
+        <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={attachFile}>
+          <Ionicons name="attach-outline" size={18} color={pal.muted} />
+          <Text style={[s.fldTxt, { color: pal.text }]}>Add file (max {cfg.maxAttachmentMB >= 1024 ? '1 GB' : `${cfg.maxAttachmentMB} MB`})</Text>
+        </Pressable>
+        {!!attachErr && <Text style={[s.errTxt, { color: pal.danger }]}>{attachErr}</Text>}
+
+        <View style={[s.fld, { backgroundColor: pal.card, alignItems: 'flex-start' }, cardShadow]}>
+          <Ionicons name="document-text-outline" size={18} color={pal.muted} style={{ marginTop: 2 }} />
+          <TextInput
+            style={[s.stepIn, { color: pal.text, minHeight: 54 }]}
+            multiline
+            placeholder="Add note"
+            placeholderTextColor={pal.muted}
+            value={t.note}
+            onChangeText={v => patch({ note: v })}
+          />
+        </View>
+
+        <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => { dispatch({ type: 'duplicateTask', id: t.id }); back(); }}>
+          <Ionicons name="copy-outline" size={18} color={pal.accent} />
+          <Text style={[s.fldTxt, { color: pal.accent }]}>Duplicate task</Text>
+        </Pressable>
+
+        <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => { dispatch({ type: 'deleteTask', id: t.id }); back(); }}>
+          <Ionicons name="trash-outline" size={18} color={pal.danger} />
+          <Text style={[s.fldTxt, { color: pal.danger }]}>Delete task</Text>
+        </Pressable>
+      </ScrollView>
+
+      <Modal visible={moveOpen} transparent animationType="slide" onRequestClose={() => setMoveOpen(false)}>
+        <Pressable style={s.sheetBg} onPress={() => setMoveOpen(false)}>
+          <Pressable style={[s.sheetCard, { backgroundColor: pal.card }]} onPress={e => e.stopPropagation()}>
+            <View style={[s.handle, { backgroundColor: pal.border }]} />
+            <Text style={[s.modalTitle, { color: pal.text }]}>Move task to list</Text>
+            {data.lists.map(l => (
+              <Pressable key={l.id} style={s.optRow} onPress={() => { patch({ listId: l.id }); setMoveOpen(false); }}>
+                <Text style={{ color: pal.text, fontSize: 15 }}>{l.name}</Text>
+                {t.listId === l.id && <Ionicons name="checkmark" size={18} color={pal.accent} />}
+              </Pressable>
+            ))}
+            <Pressable style={s.closeBtn} onPress={() => setMoveOpen(false)}>
+              <Text style={{ color: pal.accent, fontWeight: '700', fontSize: 15 }}>Cancel</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </KeyboardAvoidingView>
+  );
+}
+
+const s = StyleSheet.create({
+  flex: { flex: 1 },
+  nav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 16, paddingLeft: 10 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4 },
+  back: { fontSize: 16, fontWeight: '500' },
+  pad: { paddingHorizontal: 12, paddingBottom: 40 },
+  fld: { borderRadius: 10, padding: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  fldTxt: { fontSize: 14, flex: 0 },
+  errTxt: { fontSize: 12.5, marginBottom: 6, marginLeft: 4 },
+  sec: { fontSize: 11.5, fontWeight: '600', marginTop: 6, marginBottom: 4, marginLeft: 4, letterSpacing: 0.5 },
+  titleIn: { flex: 1, fontSize: 17, fontWeight: '700' },
+  stepIn: { flex: 1, fontSize: 14 },
+  sheetBg: { flex: 1, backgroundColor: '#0005', justifyContent: 'flex-end' },
+  sheetCard: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
+  handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },
+  modalTitle: { fontSize: 18, fontWeight: '700', marginBottom: 8 },
+  optRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11 },
+  closeBtn: { alignSelf: 'flex-end', marginTop: 12 },
+});

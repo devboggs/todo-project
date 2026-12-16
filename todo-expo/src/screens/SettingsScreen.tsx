@@ -1,0 +1,113 @@
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { DEFAULT_SETTINGS, useStore } from '../store';
+import { SwipeSlider } from '../components/SwipeSlider';
+import { cardShadow, getPalette } from '../theme';
+import type { AppSettings, BadgeMode, Route } from '../types';
+
+const BADGE_MODES: { key: BadgeMode; label: string }[] = [
+  { key: 'myday', label: 'Added to My Day' },
+  { key: 'dueToday', label: 'Due today & overdue' },
+  { key: 'off', label: 'Off' },
+];
+
+export function SettingsScreen({ go }: { go: (r: Route) => void }) {
+  const { data, dispatch } = useStore();
+  const cfg = { ...DEFAULT_SETTINGS, ...data.settings };
+  const pal = getPalette(cfg.darkMode);
+  const set = (patch: Partial<AppSettings>) => dispatch({ type: 'updateSettings', patch });
+
+  const Toggle = ({ icon, color, label, value, onValueChange }: {
+    icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: boolean; onValueChange: (v: boolean) => void;
+  }) => (
+    <View style={[s.row, { backgroundColor: pal.card }, cardShadow]}>
+      <View style={s.rowLeft}>
+        <Ionicons name={icon} size={18} color={color} />
+        <Text style={[s.txt, { color: pal.text }]}>{label}</Text>
+      </View>
+      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: pal.accent }} />
+    </View>
+  );
+
+  return (
+    <View style={s.flex}>
+      <Pressable style={s.backBtn} onPress={() => go({ name: 'home' })}>
+        <Ionicons name="chevron-back" size={20} color={pal.accent} />
+        <Text style={[s.back, { color: pal.accent }]}>Lists</Text>
+      </Pressable>
+      <Text style={[s.h1, { color: pal.text }]}>Settings</Text>
+      <ScrollView contentContainerStyle={s.pad}>
+        <Text style={[s.sec, { color: pal.muted }]}>GENERAL</Text>
+        <Toggle icon="moon-outline" color={pal.accent} label="Dark mode" value={cfg.darkMode} onValueChange={v => set({ darkMode: v })} />
+        <Toggle icon="volume-high-outline" color={pal.accent} label="Play completion sound" value={cfg.soundOnComplete} onValueChange={v => set({ soundOnComplete: v })} />
+
+        <Text style={[s.sec, { color: pal.muted }]}>APP BADGE COUNT</Text>
+        {BADGE_MODES.map(b => (
+          <Pressable key={b.key} style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => set({ badgeMode: b.key })}>
+            <Text style={[s.txt, { color: pal.text }]}>{b.label}</Text>
+            {cfg.badgeMode === b.key && <Ionicons name="checkmark" size={18} color={pal.accent} />}
+          </Pressable>
+        ))}
+
+        <Text style={[s.sec, { color: pal.muted }]}>ATTACHMENTS</Text>
+        <View style={[s.sliderCard, { backgroundColor: pal.card }, cardShadow]}>
+          <View style={s.sliderTop}>
+            <Text style={[s.txt, { color: pal.text }]}>Max attachment size</Text>
+            <Text style={[s.valTxt, { color: pal.accent }]}>
+              {cfg.maxAttachmentMB >= 1024 ? '1.0 GB' : `${cfg.maxAttachmentMB} MB`}
+            </Text>
+          </View>
+          <SwipeSlider
+            mode="range"
+            value={cfg.maxAttachmentMB}
+            min={10}
+            max={1024}
+            step={10}
+            accent={pal.accent}
+            trackColor={pal.border}
+            thumbColor={pal.card}
+            onChange={v => set({ maxAttachmentMB: v })}
+          />
+          <View style={s.sliderBounds}>
+            <Text style={[s.boundTxt, { color: pal.muted }]}>10 MB</Text>
+            <Text style={[s.boundTxt, { color: pal.muted }]}>100 MB default</Text>
+            <Text style={[s.boundTxt, { color: pal.muted }]}>1 GB</Text>
+          </View>
+        </View>
+
+        <Text style={[s.sec, { color: pal.muted }]}>DATA & MIGRATION</Text>
+        <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => go({ name: 'import' })}>
+          <View style={s.rowLeft}>
+            <Ionicons name="download-outline" size={18} color={pal.accent} />
+            <Text style={[s.txt, { color: pal.text }]}>Import from Microsoft To Do / CSV</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={pal.muted} />
+        </Pressable>
+
+        <Text style={[s.sec, { color: pal.muted }]}>SMART LISTS</Text>
+        <Toggle icon="star-outline" color="#c4314b" label="Important" value={cfg.showImportant} onValueChange={v => set({ showImportant: v })} />
+        <Toggle icon="calendar-outline" color="#038387" label="Planned" value={cfg.showPlanned} onValueChange={v => set({ showPlanned: v })} />
+        <Toggle icon="checkmark-circle-outline" color="#107c10" label="Completed" value={cfg.showCompleted} onValueChange={v => set({ showCompleted: v })} />
+        <Toggle icon="infinite-outline" color="#2564cf" label="All tasks" value={cfg.showAll} onValueChange={v => set({ showAll: v })} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  flex: { flex: 1 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8 },
+  back: { fontSize: 16, fontWeight: '500' },
+  h1: { fontSize: 28, fontWeight: '700', paddingHorizontal: 16, paddingBottom: 8 },
+  pad: { paddingHorizontal: 12, paddingBottom: 32 },
+  sec: { fontSize: 12, marginTop: 14, marginBottom: 6, marginLeft: 4, letterSpacing: 0.5 },
+  row: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  txt: { fontSize: 15 },
+  sliderCard: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 6 },
+  sliderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  valTxt: { fontSize: 14, fontWeight: '700' },
+  sliderBounds: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
+  boundTxt: { fontSize: 11 },
+});
