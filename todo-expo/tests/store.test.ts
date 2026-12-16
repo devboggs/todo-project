@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, todayISO } from '../src/dates';
-import { getMyDaySuggestions, inSmart, isAttachmentWithinLimit, reducer, searchTasks, seed, sortTasks } from '../src/storeLogic';
+import { CURRENT_SCHEMA_VERSION, getMyDaySuggestions, groupPlannedTasks, inSmart, isAttachmentWithinLimit, migrateData, reducer, searchTasks, seed, sortTasks } from '../src/storeLogic';
 
 describe('store reducer & selectors', () => {
   it('adds, updates, and deletes tasks', () => {
@@ -134,5 +134,51 @@ describe('store reducer & selectors', () => {
     assert.equal(isAttachmentWithinLimit(100 * 1024 * 1024 + 1, 100), false);
     assert.equal(isAttachmentWithinLimit(1024 * 1024 * 1024, 1024), true);
     assert.equal(isAttachmentWithinLimit(undefined, 100), true);
+  });
+
+  it('supports checklist mode: resets all checks and spawns a My Day task with steps', () => {
+    let state = seed();
+    state = reducer(state, { type: 'updateList', id: 'groceries', patch: { isChecklist: true } });
+    const gTask = state.tasks.find(t => t.listId === 'groceries')!;
+    state = reducer(state, { type: 'toggleDone', id: gTask.id });
+    assert.equal(state.tasks.find(t => t.id === gTask.id)?.done, true);
+
+    state = reducer(state, { type: 'resetListChecks', id: 'groceries' });
+    assert.equal(state.tasks.find(t => t.id === gTask.id)?.done, false);
+
+    const beforeCount = state.tasks.length;
+    state = reducer(state, { type: 'spawnTaskFromList', id: 'groceries' });
+    assert.equal(state.tasks.length, beforeCount + 1);
+    const spawned = state.tasks[state.tasks.length - 1];
+    assert.equal(spawned.title, 'Groceries');
+    assert.equal(spawned.steps.length, 1);
+    assert.equal(spawned.steps[0].text, 'Buy milk & eggs');
+  });
+
+  it('migrates legacy AsyncStorage payloads to CURRENT_SCHEMA_VERSION', () => {
+    assert.equal(migrateData(null), null);
+    assert.equal(migrateData({ foo: 'bar' }), null);
+    const legacy = {
+      lists: [{ id: 'l1', name: 'Inbox' }],
+      tasks: [{ id: 't1', title: 'Legacy task', listId: 'l1' }],
+    };
+    const migrated = migrateData(legacy)!;
+    assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
+    assert.equal(migrated.lists[0].color, '#2564cf');
+    assert.equal(migrated.tasks[0].steps.length, 0);
+    assert.equal(migrated.settings?.maxAttachmentMB, 100);
+  });
+
+  it('groups Planned tasks into Overdue, Today, Tomorrow, Next 7 days, Later', () => {
+    const today = '2026-12-15';
+    let state = seed();
+    const dates = ['2026-12-10', '2026-12-15', '2026-12-16', '2026-12-20', '2027-01-05'];
+    dates.forEach((due, i) => {
+      state = reducer(state, { type: 'addTask', title: `T${i}`, listId: 'tasks' });
+      const id = state.tasks[state.tasks.length - 1].id;
+      state = reducer(state, { type: 'updateTask', id, patch: { due } });
+    });
+    const groups = groupPlannedTasks(state.tasks, today);
+    assert.deepEqual(groups.map(g => g.title), ['Overdue', 'Today', 'Tomorrow', 'Next 7 days', 'Later']);
   });
 });

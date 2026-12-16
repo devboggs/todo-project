@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TidyDay — Simple, Happy Task Lists for iPhone</title>
+<style>
+:root{
+  --bg:#ffffff;--alt:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;
+  --accent:#0e7490;--sky:#1e3c72;--gold:#f59e0b;--border:#e5e5ea;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* Sticky frosted nav */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.nav{max-width:1040px;margin:0 auto;height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none}
+.links{display:flex;align-items:center;gap:24px;font-size:13px}
+.links a{color:var(--muted);text-decoration:none;transition:color .15s}
+.links a:hover{color:var(--ink)}
+.navCta{background:var(--ink);color:#fff !important;padding:6px 14px;border-radius:980px;font-weight:600}
+
+/* Hero */
+.hero{max-width:1040px;margin:0 auto;padding:72px 24px 56px;text-align:center}
+.appIcon{width:84px;height:84px;margin:0 auto 20px;border-radius:22px;overflow:hidden;box-shadow:0 14px 32px rgba(14,116,144,.22)}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hero h1{font-size:clamp(36px,5.5vw,56px);font-weight:700;letter-spacing:-1.2px;line-height:1.08;max-width:740px;margin:0 auto 16px}
+.hero p{font-size:19px;color:var(--muted);max-width:580px;margin:0 auto 28px}
+.ctaRow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:44px}
+.btnPrimary{background:var(--accent);color:#fff;padding:13px 26px;border-radius:980px;font-size:15px;font-weight:600;text-decoration:none;transition:transform .15s,opacity .15s}
+.btnPrimary:hover{opacity:.92;transform:translateY(-1px)}
+.btnGhost{background:var(--alt);color:var(--ink);padding:13px 24px;border-radius:980px;font-size:15px;font-weight:600;text-decoration:none}
+
+/* Interactive Hero Phone Stage */
+.stage{background:var(--alt);border-radius:28px;padding:36px 24px;display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap;text-align:left}
+.phone{width:296px;height:604px;background:#111318;border-radius:44px;padding:10px;box-shadow:0 24px 54px rgba(15,23,42,.22);position:relative;flex:none}
+.scr{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:82px;height:21px;background:#111318;border-radius:12px;z-index:5}
+.bgsvg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.scrim{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:42px 14px 16px;background:rgba(0,0,0,.12)}
+.pTitle{color:#fff;font-size:26px;font-weight:700;letter-spacing:-.5px}
+.pSub{color:rgba(255,255,255,.88);font-size:12px;margin-bottom:14px}
+.tCard{background:rgba(255,255,255,.95);border-radius:12px;padding:11px 12px;margin-bottom:7px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;transition:transform .12s}
+.tCard:active{transform:scale(.98)}
+.chk{width:20px;height:20px;border-radius:10px;border:2px solid var(--accent);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.tText{flex:1;font-size:13.5px;color:var(--ink)}
+.tText.done{text-decoration:line-through;color:#86868b}
+.tMeta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pAdd{margin-top:auto;background:rgba(255,255,255,.93);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+
+.stageCopy{max-width:380px}
+.stageCopy h2{font-size:28px;font-weight:700;letter-spacing:-.6px;margin-bottom:10px}
+.stageCopy p{font-size:15px;color:var(--muted);margin-bottom:20px}
+.themePills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pillBtn{border:1px solid var(--border);background:#fff;border-radius:980px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s}
+.pillBtn.active{border-color:var(--ink);background:var(--ink);color:#fff}
+.pillDot{width:10px;height:10px;border-radius:5px}
+.hint{font-size:12px;color:var(--muted)}
+
+/* Scroll Showcase Sections */
+.band{padding:88px 24px}
+.band.alt{background:var(--alt)}
+.inner{max-width:1040px;margin:0 auto}
+.secHead{text-align:center;max-width:640px;margin:0 auto 52px}
+.secHead h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.8px;margin-bottom:12px}
+.secHead p{font-size:17px;color:var(--muted)}
+
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.fCard{background:#fff;border-radius:22px;padding:28px;border:1px solid rgba(0,0,0,.05);box-shadow:0 4px 20px rgba(0,0,0,.03)}
+.band:not(.alt) .fCard{background:var(--alt);border-color:transparent}
+.fIcon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.fCard h3{font-size:19px;font-weight:700;margin-bottom:8px;letter-spacing:-.2px}
+.fCard p{font-size:14.5px;color:var(--muted)}
+
+/* Migration Banner */
+.migrate{background:linear-gradient(135deg,#1e3c72 0%,#0e7490 100%);color:#fff;border-radius:28px;padding:48px 36px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.migrate h2{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.6px;margin-bottom:10px}
+.migrate p{color:rgba(255,255,255,.88);font-size:15.5px;max-width:540px}
+.btnWhite{background:#fff;color:#1e3c72;padding:13px 26px;border-radius:980px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+footer{border-top:1px solid var(--border);padding:32px 24px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 120 120" width="26" height="26" style="border-radius:7px">
+        <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3c72"/><stop offset="60%" stop-color="#0e7490"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient></defs>
+        <rect width="120" height="120" rx="28" fill="url(#ng)"/>
+        <circle cx="60" cy="68" r="24" fill="#fde68a" opacity=".9"/>
+        <path d="M36 60 L53 77 L86 41" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      TidyDay
+    </a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#themes">Themes</a>
+      <a href="#migrate">Switch from To Do</a>
+      <a class="navCta" href="#get-started">Join Alpha</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="appIcon">
+      <svg viewBox="0 0 120 120" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e3c72"/>
+            <stop offset="55%" stop-color="#0e7490"/>
+            <stop offset="100%" stop-color="#2dd4bf"/>
+          </linearGradient>
+          <linearGradient id="hsun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="28" fill="url(#hg)"/>
+        <circle cx="60" cy="68" r="26" fill="url(#hsun)" opacity=".92"/>
+        <path d="M18 76 Q60 62 102 76 L102 120 L18 120 Z" fill="rgba(14,116,144,.38)"/>
+        <path d="M36 60 L53 77 L86 41" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="eyebrow">tidyday.ai · Built for iPhone</span>
+    <h1>Start every morning with a clean slate.</h1>
+    <p>A calm, joyful to-do list app that keeps what matters in focus—without subscriptions, clutter, or noise.</p>
+    <div class="ctaRow">
+      <a class="btnPrimary" href="#get-started">Try the Alpha</a>
+      <a class="btnGhost" href="#features">Explore features</a>
+    </div>
+
+    <div class="stage" id="themes">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <svg class="bgsvg" viewBox="0 0 300 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="psky" x1="0" y1="0" x2="0" y2="1">
+                <stop id="s0" offset="0%" stop-color="#1E3C72"/>
+                <stop id="s1" offset="52%" stop-color="#0E7490"/>
+                <stop id="s2" offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+            </defs>
+            <rect width="300" height="600" fill="url(#psky)"/>
+            <circle id="psun" cx="236" cy="128" r="40" fill="#FDE68A" opacity=".46"/>
+            <path d="M0 410 Q90 365 180 405 T300 392 L300 600 L0 600 Z" fill="rgba(15,35,66,.24)"/>
+            <path d="M0 475 Q115 440 220 472 T300 462 L300 600 L0 600 Z" fill="rgba(15,35,66,.40)"/>
+          </svg>
+          <div class="scrim">
+            <div class="pTitle">My Day</div>
+            <div class="pSub">Tuesday, Dec 15</div>
+            <div id="heroTasks"></div>
+            <div class="pAdd"><span>＋ Add a task</span><span style="font-weight:700;color:var(--accent)" id="addArrow">↑</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stageCopy">
+        <h2>Simple, calm, and happy to use.</h2>
+        <p>Pick from 20 soothing or high-contrast themes—or upload your own favorite photo—and preview it live before you apply.</p>
+        <div class="themePills" id="themePills"></div>
+        <div class="hint">Tip: tap any task circle in the phone to check it off.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="features">
+    <div class="inner">
+      <div class="secHead reveal">
+        <h2>Everything you need for a great day.</h2>
+        <p>Designed to feel effortless on your very first tap, with thoughtful power underneath when you need it.</p>
+      </div>
+      <div class="bento">
+        <div class="fCard reveal">
+          <div class="fIcon">☀️</div>
+          <h3>My Day &amp; Smart Suggestions</h3>
+          <p>My Day resets fresh every morning. One tap pulls in overdue or due-today tasks from any list so nothing slips.</p>
+        </div>
+        <div class="fCard reveal">
+          <div class="fIcon">☑️</div>
+          <h3>Steps That Stay Put</h3>
+          <p>Break big goals into smaller steps, see “1 of 3” progress at a glance, and keep step history even when toggling tasks.</p>
+        </div>
+        <div class="fCard reveal">
+          <div class="fIcon">🔔</div>
+          <h3>Reminders &amp; Repeats</h3>
+          <p>Pick a date and time for local iPhone push alerts. Completing Daily, Weekly, Monthly, or Yearly tasks creates the next one automatically.</p>
+        </div>
+        <div class="fCard reveal">
+          <div class="fIcon">🎨</div>
+          <h3>20 Themes &amp; Custom Photos</h3>
+          <p>Give every list its own mood—choose from 20 gradient palettes or upload a photo with a live preview and Dark Mode support.</p>
+        </div>
+        <div class="fCard reveal">
+          <div class="fIcon">📎</div>
+          <h3>Generous File Attachments</h3>
+          <p>Attach documents or photos up to 100 MB by default—and slide up to 1 GB in Settings whenever you need more room.</p>
+        </div>
+        <div class="fCard reveal">
+          <div class="fIcon">🔒</div>
+          <h3>Private by Default</h3>
+          <p>No account walls or tracking. Your lists, notes, and attachments stay right on your device in Phase 1.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="migrate">
+    <div class="inner">
+      <div class="migrate reveal">
+        <div>
+          <h2>Moving from Microsoft To Do?</h2>
+          <p>Microsoft To Do retires on June 30, 2027. Bring your lists, tasks, due dates, and steps into TidyDay in seconds with our built-in CSV, JSON, and Markdown importer.</p>
+        </div>
+        <a class="btnWhite" href="#get-started">Get Early Access</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="get-started" style="padding:72px 24px">
+    <div class="inner" style="text-align:center">
+      <div class="secHead reveal" style="margin-bottom:24px">
+        <h2>Ready for a tidier day?</h2>
+        <p>Built for iPhone, with Web and Desktop companions on the roadmap.</p>
+      </div>
+      <a class="btnPrimary" href="#themes">Preview Themes Above</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  TidyDay (`tidyday.ai`) · Simple, private task lists for iPhone · Sample Product Page
+</footer>
+
+<script>
+const THEMES = [
+  { name:"TidyDay Dawn", stops:["#1E3C72","#0E7490","#F59E0B"], accent:"#0E7490", sun:"#FDE68A" },
+  { name:"Alpine Mist", stops:["#1B4332","#2D6A4F","#74C69D"], accent:"#2D6A4F", sun:"#D8F3DC" },
+  { name:"Seafoam Breeze", stops:["#0F4C5C","#2A9D8F","#E9C46A"], accent:"#2A9D8F", sun:"#FEF3C7" },
+  { name:"DoneSpark", stops:["#312E81","#E11D48","#F97316"], accent:"#E11D48", sun:"#FACC15" }
+];
+let curTheme = THEMES[0];
+const tasks = [
+  { id:1, t:"Plan Q1 roadmap", m:"Work · Today · 1 of 3", star:true, done:false },
+  { id:2, t:"Call dentist", m:"Personal · 9:00 AM", star:false, done:false },
+  { id:3, t:"Buy milk & eggs", m:"Groceries", star:false, done:false },
+  { id:4, t:"Morning walk", m:"Personal · Daily", star:false, done:true }
+];
+
+function applyTheme(th) {
+  curTheme = th;
+  document.getElementById("s0").setAttribute("stop-color", th.stops[0]);
+  document.getElementById("s1").setAttribute("stop-color", th.stops[1]);
+  document.getElementById("s2").setAttribute("stop-color", th.stops[2]);
+  document.getElementById("psun").setAttribute("fill", th.sun);
+  document.getElementById("addArrow").style.color = th.accent;
+  renderPills();
+  renderTasks();
+}
+
+function renderPills() {
+  document.getElementById("themePills").innerHTML = THEMES.map((th, i) => `
+    <button class="pillBtn ${th.name === curTheme.name ? "active" : ""}" onclick="applyTheme(THEMES[${i}])">
+      <span class="pillDot" style="background:${th.accent}"></span>${th.name}
+    </button>
+  `).join("");
+}
+
+function renderTasks() {
+  const host = document.getElementById("heroTasks");
+  host.innerHTML = tasks.map(x => `
+    <div class="tCard" onclick="toggle(${x.id})" style="${x.done ? "opacity:.78" : ""}">
+      <div class="chk ${x.done ? "on" : ""}" style="border-color:${curTheme.accent};${x.done ? "background:" + curTheme.accent : ""}">${x.done ? "✓" : ""}</div>
+      <div class="tText ${x.done ? "done" : ""}">${x.t}<div class="tMeta">${x.m}</div></div>
+      <span style="color:${x.star ? curTheme.accent : "#cbd5e1"};font-size:14px">${x.star ? "★" : "☆"}</span>
+    </div>
+  `).join("");
+}
+
+window.toggle = id => { const t = tasks.find(x => x.id === id); t.done = !t.done; renderTasks(); };
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+
+renderPills();
+renderTasks();
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DoneSpark (donespark.com) — Brand & Spark Animation Preview</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif}
+body{background:#f2eff7;color:#151622;padding:28px 20px 48px}
+.wrap{max-width:1120px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:20px;background:#fff;border-radius:20px;padding:20px 24px;box-shadow:0 8px 28px rgba(49,46,129,.1);margin-bottom:24px;flex-wrap:wrap}
+.iconBox{width:88px;height:88px;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px rgba(249,115,22,.28);flex:none}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
+.hero p{color:#5c5f77;font-size:14px;margin-top:4px}
+.swatches{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:6px;background:#f7f5fc;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.dot{width:16px;height:16px;border-radius:8px}
+.phones{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center}
+.cap{margin-top:10px;font-size:13px;color:#555870;font-weight:600}
+.phone{width:316px;height:652px;background:#11131a;border-radius:46px;padding:10px;box-shadow:0 18px 46px rgba(17,19,26,.24);position:relative}
+.scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#faf9f7}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:88px;height:23px;background:#11131a;border-radius:13px;z-index:5}
+.status{height:44px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 24px 4px;font-size:12px;font-weight:600;z-index:2}
+.w{color:#fff}
+.nav{padding:8px 16px 4px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.h1{font-size:27px;font-weight:800;letter-spacing:-.5px}
+.subh{font-size:12px;opacity:.9;padding:0 16px 10px;z-index:2;display:flex;align-items:center;gap:6px}
+.pill{background:rgba(255,255,255,.22);padding:2px 8px;border-radius:10px;font-weight:700;font-size:11px}
+.body{flex:1;padding:6px 12px 76px;overflow-y:auto;z-index:2;position:relative}
+.card{background:rgba(255,255,255,.96);border-radius:12px;padding:11px 12px;margin-bottom:7px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 10px rgba(49,46,129,.07);position:relative;transition:transform .15s ease}
+.card:active{transform:scale(.98)}
+.chk{width:22px;height:22px;border:2px solid #f97316;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;cursor:pointer;position:relative;transition:background .15s,transform .15s}
+.chk.on{background:linear-gradient(135deg,#f97316,#e11d48);border-color:transparent;transform:scale(1.08)}
+.t{flex:1;font-size:14px;color:#151622}
+.t.done{text-decoration:line-through;color:#8e92a4}
+.meta{font-size:11px;color:#6c7086;margin-top:2px}
+.star{font-size:16px;color:#f97316}
+.star.off{color:#c7cad8}
+.sec{font-size:11px;font-weight:700;letter-spacing:.6px;color:#73778c;margin:10px 4px 6px}
+.sec.w{color:rgba(255,255,255,.88)}
+.add{position:absolute;bottom:0;left:0;right:0;padding:10px 12px 20px;display:flex;gap:8px;z-index:2}
+.addbox{flex:1;background:rgba(255,255,255,.94);border-radius:12px;padding:11px 12px;font-size:14px;color:#6c7086}
+.addbtn{width:40px;border-radius:12px;background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+
+/* Spark icon twinkle + particle burst */
+@keyframes pulseSpark{0%,100%{transform:scale(1) rotate(0deg);opacity:.95}50%{transform:scale(1.12) rotate(8deg);opacity:1}}
+.twinkle{transform-origin:84px 34px;animation:pulseSpark 2.4s ease-in-out infinite}
+@keyframes burst{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}
+}
+.particle{position:absolute;width:7px;height:7px;border-radius:4px;pointer-events:none;z-index:20;animation:burst .55s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes ring{
+  0%{transform:scale(.6);opacity:.85}
+  100%{transform:scale(2.2);opacity:0}
+}
+.ripple{position:absolute;inset:-2px;border-radius:50%;border:2px solid #facc15;pointer-events:none;animation:ring .45s ease-out forwards}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="iconBox">
+      <svg viewBox="0 0 120 120" width="88" height="88" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ds" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#312e81"/>
+            <stop offset="55%" stop-color="#e11d48"/>
+            <stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="28" fill="url(#ds)"/>
+        <path d="M32 63 L51 82 L84 44" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="twinkle" d="M84 18 L87.5 30.5 L100 34 L87.5 37.5 L84 50 L80.5 37.5 L68 34 L80.5 30.5 Z" fill="#facc15"/>
+      </svg>
+    </div>
+    <div>
+      <h1>DoneSpark <span style="font-weight:500;color:#e11d48">· donespark.com / .ai</span></h1>
+      <p><strong>"Get things done. Feel the spark."</strong> — Tap any circle in the middle phone to trigger the spark burst!</p>
+    </div>
+    <div class="swatches">
+      <div class="sw"><span class="dot" style="background:#312e81"></span>Deep Indigo #312E81</div>
+      <div class="sw"><span class="dot" style="background:#e11d48"></span>Electric Rose #E11D48</div>
+      <div class="sw"><span class="dot" style="background:#f97316"></span>Spark Orange #F97316</div>
+      <div class="sw"><span class="dot" style="background:#facc15"></span>Gold Flash #FACC15</div>
+    </div>
+  </div>
+
+  <div class="phones">
+    <!-- Screen 1: Home -->
+    <div class="col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="nav"><span class="h1">DoneSpark</span><span style="font-size:18px;color:#5c5f77">⚙</span></div>
+          <div class="body">
+            <div class="card" style="padding:9px 12px;color:#7d8196;font-size:13px">🔍 Search tasks</div>
+            <div class="sec">SMART LISTS</div>
+            <div class="card"><span style="color:#f97316">✦</span><span class="t">My Day</span><span class="meta">3</span></div>
+            <div class="card"><span style="color:#e11d48">★</span><span class="t">Important</span><span class="meta">2</span></div>
+            <div class="card"><span style="color:#4f46e5">📅</span><span class="t">Planned</span><span class="meta">4</span></div>
+            <div class="card"><span style="color:#107c10">✓</span><span class="t">Completed</span><span class="meta">5</span></div>
+            <div class="sec">MY LISTS</div>
+            <div class="card"><span style="color:#e11d48">☰</span><span class="t">Launch Prep</span><span class="meta">3</span></div>
+            <div class="card"><span style="color:#312e81">☰</span><span class="t">Personal</span><span class="meta">2</span></div>
+          </div>
+          <div class="add" style="background:#faf9f7;border-top:1px solid #e7e5ec">
+            <div class="addbox">＋ Add a List</div>
+            <div class="addbtn">＋</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Lists Home (Warm Ivory)</div>
+    </div>
+
+    <!-- Screen 2: Interactive Spark Demo -->
+    <div class="col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr" style="background:linear-gradient(155deg,#312e81 0%,#9f1239 55%,#f97316 100%)">
+          <div class="status w"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="nav"><span style="color:#fff;font-size:15px">‹ Lists</span><span style="color:#fff;font-size:18px">⋯</span></div>
+          <div class="h1 w" style="padding:0 16px">My Day</div>
+          <div class="subh w"><span>Tuesday, Dec 15</span><span class="pill" id="streak">⚡ 1 spark today</span></div>
+          <div class="body" id="sparkList"></div>
+          <div class="add"><div class="addbox">＋ Add a task</div><div class="addbtn">↑</div></div>
+        </div>
+      </div>
+      <div class="cap">Interactive: Tap ○ to Feel the Spark!</div>
+    </div>
+
+    <!-- Screen 3: Dark Mode ("Midnight Spark") -->
+    <div class="col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr" style="background:#11131a">
+          <div class="status w"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="nav"><span style="color:#fb923c;font-size:15px">‹ My Day</span><span class="star" style="color:#facc15">★</span></div>
+          <div class="body">
+            <div class="card" style="background:#1c1f2b"><div class="chk" style="border-color:#f97316"></div><div class="t" style="color:#f8fafc;font-weight:700">Ship Alpha build</div></div>
+            <div class="sec" style="color:#8c91a6">STEPS · 2 of 3</div>
+            <div class="card" style="background:#1c1f2b"><div class="chk on">✓</div><div class="t done">Run unit tests</div></div>
+            <div class="card" style="background:#1c1f2b"><div class="chk on">✓</div><div class="t done">Configure eas.json</div></div>
+            <div class="card" style="background:#1c1f2b"><div class="chk" style="border-color:#f97316"></div><div class="t" style="color:#f8fafc">Send TestFlight invite</div></div>
+            <div class="card" style="background:#1c1f2b"><span style="color:#facc15">✦</span><div class="t" style="color:#fb923c">Added to My Day</div></div>
+            <div class="card" style="background:#1c1f2b"><span style="color:#fb923c">🔔</span><div class="t" style="color:#fb923c">Remind me at 09:00</div></div>
+            <div class="card" style="background:#1c1f2b"><span style="color:#fb923c">📅</span><div class="t" style="color:#fb923c">Due Today</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Task Detail (Midnight Spark Dark Mode)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tasks=[
+  {id:1,t:"Ship TestFlight preview",m:"Launch Prep · Today · 2 of 3",star:true,done:false},
+  {id:2,t:"Review brand themes",m:"Launch Prep · 🔔 2:00 PM",star:true,done:false},
+  {id:3,t:"Pick up coffee beans",m:"Personal",star:false,done:false},
+  {id:4,t:"Push code to GitHub",m:"Launch Prep · Daily",star:false,done:true}
+];
+const COLORS=["#facc15","#f97316","#fb7185","#ffffff","#38bdf8"];
+const host=document.getElementById("sparkList");
+const streak=document.getElementById("streak");
+
+function burst(el){
+  const r=document.createElement("span");r.className="ripple";el.appendChild(r);
+  setTimeout(()=>r.remove(),460);
+  for(let i=0;i<14;i++){
+    const p=document.createElement("span");
+    p.className="particle";
+    const ang=(Math.PI*2*i)/14+(Math.random()-.5)*.3;
+    const dist=22+Math.random()*28;
+    p.style.setProperty("--tx",Math.cos(ang)*dist+"px");
+    p.style.setProperty("--ty",Math.sin(ang)*dist+"px");
+    p.style.background=COLORS[i%COLORS.length];
+    p.style.left="8px";p.style.top="8px";
+    el.appendChild(p);
+    setTimeout(()=>p.remove(),560);
+  }
+}
+
+function render(){
+  const open=tasks.filter(x=>!x.done), dn=tasks.filter(x=>x.done);
+  streak.textContent=`⚡ ${dn.length} spark${dn.length===1?"":"s"} today`;
+  const row=x=>`<div class="card"><div class="chk ${x.done?"on":""}" data-id="${x.id}">${x.done?"✓":""}</div><div class="t ${x.done?"done":""}">${x.t}<div class="meta">${x.m}</div></div><span class="star ${x.star?"":"off"}">${x.star?"★":"☆"}</span></div>`;
+  host.innerHTML=open.map(row).join("")+(dn.length?`<div class="sec w">COMPLETED · ${dn.length}</div>`+dn.map(row).join(""):"");
+  host.querySelectorAll(".chk").forEach(c=>c.onclick=()=>{
+    const t=tasks.find(x=>x.id==c.dataset.id);
+    t.done=!t.done;
+    if(t.done){burst(c);setTimeout(render,240);}else render();
+  });
+}
+render();
+</script>
+</body>
+</html>

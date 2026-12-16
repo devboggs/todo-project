@@ -1,8 +1,10 @@
 import type { AppData, AppSettings, Attachment, SmartKey, SortKey, Task, TaskList } from './types';
 import type { ImportedBundle } from './importer';
-import { nextDue, todayISO } from './dates';
+import { addDays, nextDue, todayISO } from './dates';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+export const CURRENT_SCHEMA_VERSION = 1;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
@@ -74,12 +76,37 @@ export function getMyDaySuggestions(tasks: Task[], today = todayISO()): Task[] {
   return tasks.filter(t => !t.done && t.myDayDate !== today && !!t.due && t.due <= today);
 }
 
+/** Group tasks with due dates into chronological Planned sections. */
+export function groupPlannedTasks(tasks: Task[], today = todayISO()): { title: string; tasks: Task[] }[] {
+  const tomorrow = addDays(today, 1);
+  const weekEnd = addDays(today, 7);
+  const buckets: Record<string, Task[]> = {
+    Overdue: [],
+    Today: [],
+    Tomorrow: [],
+    'Next 7 days': [],
+    Later: [],
+  };
+  const sorted = [...tasks].filter(t => !!t.due).sort((a, b) => a.due.localeCompare(b.due));
+  for (const t of sorted) {
+    if (t.due < today) buckets.Overdue.push(t);
+    else if (t.due === today) buckets.Today.push(t);
+    else if (t.due === tomorrow) buckets.Tomorrow.push(t);
+    else if (t.due <= weekEnd) buckets['Next 7 days'].push(t);
+    else buckets.Later.push(t);
+  }
+  return Object.entries(buckets)
+    .filter(([, list]) => list.length > 0)
+    .map(([title, list]) => ({ title, tasks: list }));
+}
+
 const blank = (title: string, listId: string, extra: Partial<Task> = {}): Task => ({
   id: uid(), title, listId, important: false, myDayDate: '', due: '', reminder: '',
   repeat: '', note: '', steps: [], attachments: [], done: false, createdAt: Date.now(), updatedAt: Date.now(), ...extra,
 });
 
 export const seed = (): AppData => ({
+  schemaVersion: CURRENT_SCHEMA_VERSION,
   lists: [
     { id: 'tasks', name: 'Tasks', group: '', color: '#2564cf' },
     { id: 'personal', name: 'Personal', group: '', color: '#038387' },
@@ -96,6 +123,43 @@ export const seed = (): AppData => ({
   settings: { ...DEFAULT_SETTINGS },
 });
 
+/** Safely migrate persisted AsyncStorage payloads to CURRENT_SCHEMA_VERSION. */
+export function migrateData(raw: unknown): AppData | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.lists) || !Array.isArray(obj.tasks)) return null;
+
+  const lists: TaskList[] = obj.lists
+    .filter((l): l is TaskList => Boolean(l && typeof l === 'object' && 'id' in l && 'name' in l))
+    .map(l => ({
+      id: String(l.id),
+      name: String(l.name),
+      group: typeof l.group === 'string' ? l.group : '',
+      color: typeof l.color === 'string' ? l.color : '#2564cf',
+      backgroundImage: typeof l.backgroundImage === 'string' ? l.backgroundImage : undefined,
+      isChecklist: Boolean(l.isChecklist),
+      sortBy: l.sortBy,
+      hideCompleted: Boolean(l.hideCompleted),
+    }));
+
+  const tasks: Task[] = obj.tasks
+    .filter((t): t is Task => Boolean(t && typeof t === 'object' && 'id' in t && 'title' in t))
+    .map(t => ({
+      ...blank(String(t.title), String(t.listId ?? lists[0]?.id ?? 'tasks')),
+      ...t,
+      steps: Array.isArray(t.steps) ? t.steps : [],
+      attachments: Array.isArray(t.attachments) ? t.attachments : [],
+    }));
+
+  const rawSettings = (obj.settings && typeof obj.settings === 'object' ? obj.settings : {}) as Partial<AppSettings>;
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    lists: lists.length > 0 ? lists : seed().lists,
+    tasks,
+    settings: { ...DEFAULT_SETTINGS, ...rawSettings },
+  };
+}
+
 export type Action =
   | { type: 'load'; data: AppData }
   | { type: 'addTask'; title: string; listId: string; smart?: SmartKey }
@@ -107,6 +171,8 @@ export type Action =
   | { type: 'renameList'; id: string; name: string }
   | { type: 'setListGroup'; id: string; group: string }
   | { type: 'updateList'; id: string; patch: Partial<TaskList> }
+  | { type: 'resetListChecks'; id: string }
+  | { type: 'spawnTaskFromList'; id: string }
   | { type: 'deleteList'; id: string }
   | { type: 'addStep'; id: string; text: string }
   | { type: 'updateStep'; id: string; stepId: string; text: string }
@@ -173,6 +239,21 @@ export function reducer(s: AppData, a: Action): AppData {
     }
     case 'setListGroup': return { ...s, lists: s.lists.map(l => (l.id === a.id ? { ...l, group: a.group.trim() } : l)) };
     case 'updateList': return { ...s, lists: s.lists.map(l => (l.id === a.id ? { ...l, ...a.patch } : l)) };
+    case 'resetListChecks':
+      return {
+        ...s,
+        tasks: s.tasks.map(t => (t.listId === a.id ? { ...t, done: false, updatedAt: Date.now() } : t)),
+      };
+    case 'spawnTaskFromList': {
+      const list = s.lists.find(l => l.id === a.id);
+      const items = s.tasks.filter(t => t.listId === a.id);
+      if (!list || items.length === 0) return s;
+      const spawned = blank(list.name, list.id, {
+        myDayDate: todayISO(),
+        steps: items.map(x => ({ id: uid(), text: x.title, done: false })),
+      });
+      return { ...s, tasks: [...s.tasks, spawned] };
+    }
     case 'deleteList': {
       if (s.lists.length <= 1) return s;
       return {

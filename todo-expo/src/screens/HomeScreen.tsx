@@ -67,7 +67,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   const ListRow = ({ l }: { l: TaskList }) => (
     <View style={[s.row, { backgroundColor: pal.card }, cardShadow]}>
       <Pressable style={s.rowMain} onPress={() => go({ name: 'list', listId: l.id })}>
-        <Ionicons name="list-outline" size={20} color={l.color ?? pal.accent} />
+        <Ionicons name={l.isChecklist ? 'checkbox-outline' : 'list-outline'} size={20} color={l.color ?? pal.accent} />
         <Text style={[s.txt, { color: pal.text }]}>{l.name}</Text>
         <Text style={[s.n, { color: pal.muted }]}>{open(l.id) || ''}</Text>
       </Pressable>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
+import { File, Paths } from 'expo-file-system';
 import { Ionicons } from '@expo/vector-icons';
 import { LIST_COLORS, getListGradient, getPalette } from '../theme';
 
@@ -40,7 +41,18 @@ export function ThemePickerModal({
         quality: 0.85,
       });
       if (!res.canceled && res.assets?.[0]?.uri) {
-        setBgImage(res.assets[0].uri);
+        let uri = res.assets[0].uri;
+        if (Platform.OS !== 'web') {
+          try {
+            const ext = uri.split('.').pop()?.split('?')[0] || 'jpg';
+            const dest = new File(Paths.document, `list-bg-${Date.now()}.${ext}`);
+            new File(uri).copy(dest);
+            uri = dest.uri;
+          } catch {
+            // Fall back to picked URI if copy fails
+          }
+        }
+        setBgImage(uri);
       }
     } catch {
       // Cancelled or unsupported

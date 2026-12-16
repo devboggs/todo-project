@@ -37,6 +37,7 @@ export interface TaskList {
   group: string;
   color?: string;
   backgroundImage?: string;
+  isChecklist?: boolean;
   sortBy?: SortKey;
   hideCompleted?: boolean;
 }
@@ -55,6 +56,7 @@ export interface AppSettings {
 }
 
 export interface AppData {
+  schemaVersion?: number;
   lists: TaskList[];
   tasks: Task[];
   settings?: AppSettings;

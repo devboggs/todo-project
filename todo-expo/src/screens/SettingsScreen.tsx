@@ -1,7 +1,10 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { DEFAULT_SETTINGS, useStore } from '../store';
+import { exportToCSV, exportToJSON } from '../exporter';
 import { SwipeSlider } from '../components/SwipeSlider';
 import { cardShadow, getPalette } from '../theme';
 import type { AppSettings, BadgeMode, Route } from '../types';
@@ -16,7 +19,39 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
   const { data, dispatch } = useStore();
   const cfg = { ...DEFAULT_SETTINGS, ...data.settings };
   const pal = getPalette(cfg.darkMode);
+  const [exportMsg, setExportMsg] = useState('');
   const set = (patch: Partial<AppSettings>) => dispatch({ type: 'updateSettings', patch });
+
+  const runExport = async (kind: 'json' | 'csv') => {
+    const content = kind === 'json' ? exportToJSON(data) : exportToCSV(data);
+    const filename = `tidyday-backup-${new Date().toISOString().slice(0, 10)}.${kind}`;
+    const mimeType = kind === 'json' ? 'application/json' : 'text/csv';
+
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      setExportMsg(`Downloaded ${filename}`);
+      return;
+    }
+
+    try {
+      const file = new File(Paths.cache, filename);
+      file.write(content);
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: `Export ${kind.toUpperCase()}` });
+        setExportMsg(`Shared ${filename}`);
+      } else {
+        Alert.alert('Export saved', `Saved to ${file.uri}`);
+      }
+    } catch {
+      setExportMsg('Could not export file on this device.');
+    }
+  };
 
   const Toggle = ({ icon, color, label, value, onValueChange }: {
     icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: boolean; onValueChange: (v: boolean) => void;
@@ -84,6 +119,21 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
           </View>
           <Ionicons name="chevron-forward" size={18} color={pal.muted} />
         </Pressable>
+        <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => void runExport('json')}>
+          <View style={s.rowLeft}>
+            <Ionicons name="cloud-download-outline" size={18} color={pal.accent} />
+            <Text style={[s.txt, { color: pal.text }]}>Export Full Backup (JSON)</Text>
+          </View>
+          <Ionicons name="share-outline" size={18} color={pal.muted} />
+        </Pressable>
+        <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => void runExport('csv')}>
+          <View style={s.rowLeft}>
+            <Ionicons name="document-text-outline" size={18} color={pal.accent} />
+            <Text style={[s.txt, { color: pal.text }]}>Export Tasks Spreadsheet (CSV)</Text>
+          </View>
+          <Ionicons name="share-outline" size={18} color={pal.muted} />
+        </Pressable>
+        {!!exportMsg && <Text style={[s.exportMsg, { color: pal.accent }]}>{exportMsg}</Text>}
 
         <Text style={[s.sec, { color: pal.muted }]}>SMART LISTS</Text>
         <Toggle icon="star-outline" color="#c4314b" label="Important" value={cfg.showImportant} onValueChange={v => set({ showImportant: v })} />
@@ -110,4 +160,5 @@ const s = StyleSheet.create({
   valTxt: { fontSize: 14, fontWeight: '700' },
   sliderBounds: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
   boundTxt: { fontSize: 11 },
+  exportMsg: { fontSize: 12.5, marginLeft: 4, marginBottom: 6 },
 });

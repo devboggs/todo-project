@@ -1,13 +1,39 @@
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 
-/** Play a subtle completion chime + haptic feedback. */
+let nativePlayer: AudioPlayer | null = null;
+
+function getNativePlayer(): AudioPlayer | null {
+  if (Platform.OS === 'web') return null;
+  if (!nativePlayer) {
+    try {
+      nativePlayer = createAudioPlayer(require('../assets/complete.wav'));
+    } catch {
+      nativePlayer = null;
+    }
+  }
+  return nativePlayer;
+}
+
+/** Play a subtle completion chime + haptic feedback on iOS/Android & Web. */
 export function playCompleteChime(enabled: boolean): void {
   if (Platform.OS !== 'web') {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (!enabled) return;
+    const player = getNativePlayer();
+    if (player) {
+      try {
+        void player.seekTo(0).then(() => player.play());
+      } catch {
+        // Ignore audio errors
+      }
+    }
+    return;
   }
+
   if (!enabled) return;
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  if (typeof window !== 'undefined') {
     try {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;

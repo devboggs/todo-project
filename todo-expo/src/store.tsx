@@ -2,10 +2,10 @@ import React, { createContext, useCallback, useContext, useEffect, useReducer, u
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AppData, Task } from './types';
 import { cancelTaskNotification, syncBadgeCount, syncTaskNotification } from './notifications';
-import { DEFAULT_SETTINGS, reducer, seed, type Action } from './storeLogic';
+import { CURRENT_SCHEMA_VERSION, DEFAULT_SETTINGS, migrateData, reducer, seed, type Action } from './storeLogic';
 import { playCompleteChime } from './sound';
 
-export { DEFAULT_SETTINGS, SMART, getMyDaySuggestions, inSmart, isAttachmentWithinLimit, reducer, searchTasks, seed, sortTasks, type Action } from './storeLogic';
+export { CURRENT_SCHEMA_VERSION, DEFAULT_SETTINGS, SMART, getMyDaySuggestions, groupPlannedTasks, inSmart, isAttachmentWithinLimit, migrateData, reducer, searchTasks, seed, sortTasks, type Action } from './storeLogic';
 
 const KEY = 'todo-mvp-v1';
 const Ctx = createContext<{ data: AppData; dispatch: React.Dispatch<Action>; ready: boolean } | null>(null);
@@ -23,8 +23,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = await AsyncStorage.getItem(KEY);
         if (raw) {
-          const obj = JSON.parse(raw);
-          if (obj && Array.isArray(obj.lists) && Array.isArray(obj.tasks)) parsed = obj;
+          parsed = migrateData(JSON.parse(raw));
         }
       } catch {
         parsed = null;
@@ -37,7 +36,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loaded.current) {
-      AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
+      AsyncStorage.setItem(KEY, JSON.stringify({ ...data, schemaVersion: CURRENT_SCHEMA_VERSION })).catch(() => {});
       void syncBadgeCount(data.tasks, (data.settings ?? DEFAULT_SETTINGS).badgeMode);
     }
   }, [data]);

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theme & Palette Gallery — 5 Soothing + 4 High-Contrast</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif}
+body{background:#eef1f6;color:#141824;padding:28px 20px 56px}
+.wrap{max-width:1240px;margin:0 auto}
+.top{margin-bottom:24px}
+.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
+.top p{color:#556074;font-size:14px;margin-top:4px}
+.sec{font-size:13px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#475569;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.tile{background:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 24px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:12px}
+.metaRow{display:flex;align-items:center;gap:10px}
+.miniIcon{width:42px;height:42px;border-radius:11px;overflow:hidden;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.tname{font-size:16px;font-weight:700}
+.tdesc{font-size:11.5px;color:#64748b}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:3px 7px;font-size:10.5px;font-weight:600;color:#334155}
+.dot{width:11px;height:11px;border-radius:6px}
+.phone{height:350px;border-radius:24px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:inset 0 0 0 3px #11131a}
+.bgsvg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.scrim{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:14px 12px 12px;background:rgba(0,0,0,.14)}
+.pHead{color:#fff;font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:2px}
+.pSub{color:rgba(255,255,255,.88);font-size:10.5px;margin-bottom:10px}
+.card{background:rgba(255,255,255,.95);border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.chk{width:16px;height:16px;border-radius:8px;border:2px solid;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff}
+.tt{flex:1;font-size:12px;color:#111827}
+.tm{font-size:10px;color:#64748b}
+.addBar{margin-top:auto;background:rgba(255,255,255,.92);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#64748b}
+.addBtn{width:24px;height:24px;border-radius:7px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Theme &amp; Palette Gallery</h1>
+    <p>5 soothing themes (inspired by TidyDay) and 4 high-contrast themes (inspired by DoneSpark), previewed on a My Day phone card.</p>
+  </div>
+
+  <div class="sec">1. Five Soothing Themes (Calm, High-Legibility)</div>
+  <div class="grid" id="soothing"></div>
+
+  <div class="sec">2. Four High-Contrast Themes (Energetic, Crisp Contrast)</div>
+  <div class="grid" id="contrast"></div>
+</div>
+
+<script>
+const SOOTHING = [
+  {
+    name: "TidyDay Dawn",
+    desc: "Original sunlit sky & teal",
+    stops: ["#1E3C72", "#0E7490", "#F59E0B"],
+    accent: "#0E7490",
+    sun: "#FDE68A",
+    hill1: "rgba(15,35,66,0.24)",
+    hill2: "rgba(15,35,66,0.40)"
+  },
+  {
+    name: "Alpine Mist",
+    desc: "Calm forest pine & soft mint",
+    stops: ["#1B4332", "#2D6A4F", "#74C69D"],
+    accent: "#2D6A4F",
+    sun: "#D8F3DC",
+    hill1: "rgba(12,36,24,0.25)",
+    hill2: "rgba(12,36,24,0.42)"
+  },
+  {
+    name: "Seafoam Breeze",
+    desc: "Coastal lagoon & warm sand",
+    stops: ["#0F4C5C", "#2A9D8F", "#E9C46A"],
+    accent: "#2A9D8F",
+    sun: "#FEF3C7",
+    hill1: "rgba(10,45,54,0.24)",
+    hill2: "rgba(10,45,54,0.40)"
+  },
+  {
+    name: "Twilight Lavender",
+    desc: "Dusk plum & gentle lilac",
+    stops: ["#3C1642", "#5A4E7C", "#B8B8D1"],
+    accent: "#5A4E7C",
+    sun: "#EDE9FE",
+    hill1: "rgba(35,16,46,0.25)",
+    hill2: "rgba(35,16,46,0.42)"
+  },
+  {
+    name: "Warm Linen",
+    desc: "Espresso, terracotta & cream",
+    stops: ["#4A3728", "#9C6644", "#DDB892"],
+    accent: "#9C6644",
+    sun: "#FEF3C7",
+    hill1: "rgba(46,32,20,0.25)",
+    hill2: "rgba(46,32,20,0.42)"
+  }
+];
+
+const CONTRAST = [
+  {
+    name: "DoneSpark",
+    desc: "Deep indigo, rose & gold flash",
+    stops: ["#312E81", "#E11D48", "#F97316"],
+    accent: "#E11D48",
+    sun: "#FACC15",
+    hill1: "rgba(24,20,56,0.30)",
+    hill2: "rgba(24,20,56,0.48)"
+  },
+  {
+    name: "Cobalt Volt",
+    desc: "Midnight navy, royal blue & cyan",
+    stops: ["#0F172A", "#2563EB", "#06B6D4"],
+    accent: "#2563EB",
+    sun: "#A3E635",
+    hill1: "rgba(10,16,34,0.30)",
+    hill2: "rgba(10,16,34,0.50)"
+  },
+  {
+    name: "Crimson Ember",
+    desc: "Obsidian, crimson & amber",
+    stops: ["#18181B", "#B91C1C", "#F59E0B"],
+    accent: "#B91C1C",
+    sun: "#FEF08A",
+    hill1: "rgba(20,14,16,0.30)",
+    hill2: "rgba(20,14,16,0.48)"
+  },
+  {
+    name: "Emerald Punch",
+    desc: "Deep forest, emerald & lime",
+    stops: ["#052E16", "#059669", "#84CC16"],
+    accent: "#059669",
+    sun: "#FDE047",
+    hill1: "rgba(5,32,16,0.30)",
+    hill2: "rgba(5,32,16,0.48)"
+  }
+];
+
+function renderTile(t, idx, group) {
+  const gid = `${group}-${idx}`;
+  return `
+  <div class="tile">
+    <div class="metaRow">
+      <div class="miniIcon">
+        <svg viewBox="0 0 120 120" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ic-${gid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${t.stops[0]}"/>
+              <stop offset="55%" stop-color="${t.stops[1]}"/>
+              <stop offset="100%" stop-color="${t.stops[2]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#ic-${gid})"/>
+          <circle cx="60" cy="68" r="24" fill="${t.sun}" opacity=".9"/>
+          <path d="M36 60 L53 77 L86 41" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tname">${t.name}</div>
+        <div class="tdesc">${t.desc}</div>
+      </div>
+    </div>
+
+    <div class="swatches">
+      ${t.stops.map(h => `<div class="sw"><span class="dot" style="background:${h}"></span>${h}</div>`).join("")}
+      <div class="sw"><span class="dot" style="background:${t.sun}"></span>${t.sun}</div>
+    </div>
+
+    <div class="phone">
+      <svg class="bgsvg" viewBox="0 0 300 350" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg-${gid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${t.stops[0]}"/>
+            <stop offset="58%" stop-color="${t.stops[1]}"/>
+            <stop offset="100%" stop-color="${t.stops[2]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="300" height="350" fill="url(#bg-${gid})"/>
+        <circle cx="240" cy="70" r="32" fill="${t.sun}" opacity=".48"/>
+        <path d="M0 245 Q90 215 180 240 T300 232 L300 350 L0 350 Z" fill="${t.hill1}"/>
+        <path d="M0 285 Q110 260 220 282 T300 275 L300 350 L0 350 Z" fill="${t.hill2}"/>
+      </svg>
+      <div class="scrim">
+        <div class="pHead">My Day</div>
+        <div class="pSub">Tuesday, Dec 15</div>
+        <div class="card">
+          <div class="chk" style="border-color:${t.accent}"></div>
+          <div class="tt">Plan Q1 roadmap<div class="tm">Work · Today · 1 of 3</div></div>
+          <span style="color:${t.accent};font-size:13px">★</span>
+        </div>
+        <div class="card">
+          <div class="chk" style="border-color:${t.accent}"></div>
+          <div class="tt">Call dentist<div class="tm">Personal · 🔔 9:00 AM</div></div>
+          <span style="color:#cbd5e1;font-size:13px">☆</span>
+        </div>
+        <div class="card" style="opacity:.82">
+          <div class="chk" style="background:${t.accent};border-color:${t.accent}">✓</div>
+          <div class="tt" style="text-decoration:line-through;color:#94a3b8">Morning walk</div>
+        </div>
+        <div class="addBar">
+          <span>＋ Add a task</span>
+          <span class="addBtn" style="background:${t.accent}">↑</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+document.getElementById("soothing").innerHTML = SOOTHING.map((t, i) => renderTile(t, i, "s")).join("");
+document.getElementById("contrast").innerHTML = CONTRAST.map((t, i) => renderTile(t, i, "c")).join("");
+</script>
+</body>
+</html>

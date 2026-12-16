@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { DEFAULT_SETTINGS, SMART, getMyDaySuggestions, inSmart, sortTasks, useStore } from '../store';
+import { DEFAULT_SETTINGS, SMART, getMyDaySuggestions, groupPlannedTasks, inSmart, sortTasks, useStore } from '../store';
 import { TaskRow, animateLayout } from '../components/TaskRow';
 import { ThemePickerModal } from '../components/ThemePickerModal';
 import { label, todayISO } from '../dates';
@@ -76,13 +76,27 @@ export function ListScreen({ smart, listId, go }: { smart?: SmartKey; listId?: s
           </Pressable>
         </View>
         <Text style={s.h1}>{title}</Text>
+        {listObj?.isChecklist && (
+          <Text style={s.chkSub}>{done.length} of {rawTasks.length} checked</Text>
+        )}
 
         <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-          {open.map(t => <TaskRow key={t.id} task={t} accent={accent} onOpen={() => openTask(t.id)} />)}
+          {smart === 'planned' ? (
+            groupPlannedTasks(open).map(sec => (
+              <View key={sec.title}>
+                <Text style={s.sec}>{sec.title.toUpperCase()} · {sec.tasks.length}</Text>
+                {sec.tasks.map(t => (
+                  <TaskRow key={t.id} task={t} accent={accent} onOpen={() => openTask(t.id)} />
+                ))}
+              </View>
+            ))
+          ) : (
+            open.map(t => <TaskRow key={t.id} task={t} accent={accent} square={listObj?.isChecklist} onOpen={() => openTask(t.id)} />)
+          )}
           {!hideCompleted && done.length > 0 && (
             <>
               {smart !== 'completed' && <Text style={s.sec}>COMPLETED · {done.length}</Text>}
-              {done.map(t => <TaskRow key={t.id} task={t} accent={accent} onOpen={() => openTask(t.id)} />)}
+              {done.map(t => <TaskRow key={t.id} task={t} accent={accent} square={listObj?.isChecklist} onOpen={() => openTask(t.id)} />)}
             </>
           )}
           {rawTasks.length === 0 && <Text style={s.empty}>No tasks here yet</Text>}
@@ -147,10 +161,38 @@ export function ListScreen({ smart, listId, go }: { smart?: SmartKey; listId?: s
                 </Pressable>
               )}
               {listObj && (
-                <Pressable style={s.optRow} onPress={() => { setMenuOpen(false); setThemeOpen(true); }}>
-                  <Text style={{ color: pal.text, fontSize: 15 }}>Theme & background image</Text>
-                  <View style={[s.themeDot, { backgroundColor: accent }]} />
-                </Pressable>
+                <>
+                  <Pressable style={s.optRow} onPress={() => { setMenuOpen(false); setThemeOpen(true); }}>
+                    <Text style={{ color: pal.text, fontSize: 15 }}>Theme & background image</Text>
+                    <View style={[s.themeDot, { backgroundColor: accent }]} />
+                  </Pressable>
+                  <Pressable style={s.optRow} onPress={() => {
+                    animateLayout();
+                    dispatch({ type: 'updateList', id: listObj.id, patch: { isChecklist: !listObj.isChecklist } });
+                  }}>
+                    <Text style={{ color: pal.text, fontSize: 15 }}>Checklist mode</Text>
+                    <Ionicons name={listObj.isChecklist ? 'checkbox' : 'square-outline'} size={20} color={listObj.isChecklist ? accent : pal.muted} />
+                  </Pressable>
+                  {listObj.isChecklist && done.length > 0 && (
+                    <Pressable style={s.optRow} onPress={() => {
+                      animateLayout();
+                      dispatch({ type: 'resetListChecks', id: listObj.id });
+                      setMenuOpen(false);
+                    }}>
+                      <Text style={{ color: accent, fontSize: 15, fontWeight: '600' }}>Reset all checks</Text>
+                      <Ionicons name="refresh-outline" size={18} color={accent} />
+                    </Pressable>
+                  )}
+                  {listObj.isChecklist && rawTasks.length > 0 && (
+                    <Pressable style={s.optRow} onPress={() => {
+                      dispatch({ type: 'spawnTaskFromList', id: listObj.id });
+                      setMenuOpen(false);
+                    }}>
+                      <Text style={{ color: pal.text, fontSize: 15 }}>Add to My Day as task</Text>
+                      <Ionicons name="sunny-outline" size={18} color={accent} />
+                    </Pressable>
+                  )}
+                </>
               )}
               <Pressable style={s.closeBtn} onPress={() => setMenuOpen(false)}>
                 <Text style={{ color: accent, fontWeight: '700', fontSize: 15 }}>Done</Text>
@@ -194,6 +236,7 @@ const s = StyleSheet.create({
   backTxt: { color: '#fff', fontSize: 16, fontWeight: '500' },
   menuBtn: { padding: 6 },
   h1: { fontSize: 30, fontWeight: '700', paddingHorizontal: 16, paddingBottom: 10, color: '#fff' },
+  chkSub: { fontSize: 12.5, color: '#ffffffcc', paddingHorizontal: 16, marginTop: -6, marginBottom: 8 },
   pad: { paddingHorizontal: 12, paddingBottom: 16 },
   sec: { fontSize: 12, color: '#ffffffcc', fontWeight: '600', marginTop: 12, marginBottom: 6, marginLeft: 4, letterSpacing: 0.5 },
   empty: { textAlign: 'center', color: '#ffffffbb', marginTop: 48, fontSize: 15 },
