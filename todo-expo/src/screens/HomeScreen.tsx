@@ -147,7 +147,6 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
                   {data.lists.filter(l => l.group === g).map(l => <ListRow key={l.id} l={l} />)}
                 </View>
               ))}
-              <Text style={s.phase2}>Phase 2: Shared lists, Assigned to me & Flagged email</Text>
             </>
           )}
         </ScrollView>
@@ -227,7 +226,6 @@ const s = StyleSheet.create({
   sec: { fontSize: 12, color: 'rgba(255,255,255,0.88)', fontWeight: '600', marginTop: 12, marginBottom: 6, marginLeft: 4, letterSpacing: 0.5 },
   grpRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 4, marginLeft: 4 },
   grp: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.9)' },
-  phase2: { fontSize: 12, textAlign: 'center', marginTop: 16, color: 'rgba(255,255,255,0.75)' },
   empty: { textAlign: 'center', marginTop: 40, color: 'rgba(255,255,255,0.85)' },
   addBar: { padding: 12, flexDirection: 'row', gap: 8 },
   input: { flex: 1, borderRadius: 10, padding: 12, fontSize: 15 },
