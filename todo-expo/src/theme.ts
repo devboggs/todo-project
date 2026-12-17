@@ -108,6 +108,15 @@ export const CURATED_THEMES: ScenicTheme[] = [
 
 export const DEFAULT_MY_DAY_THEME = CURATED_THEMES[0]; // TidyDay Dawn
 
+export const WEBSITE_THEME_IDS = ['tidyday-dawn', 'alpine-mist', 'seafoam-breeze', 'donespark'] as const;
+export const WEBSITE_THEMES: ScenicTheme[] = CURATED_THEMES.filter(t =>
+  (WEBSITE_THEME_IDS as readonly string[]).includes(t.id)
+);
+
+export function findThemeById(id: string | undefined): ScenicTheme {
+  return CURATED_THEMES.find(t => t.id === id) ?? DEFAULT_MY_DAY_THEME;
+}
+
 export const LIST_COLORS = [
   { name: 'Cobalt Blue', hex: '#2564cf', grad: ['#3b7be3', '#1d4ea3'] as const },
   { name: 'Sky Blue', hex: '#0078d4', grad: ['#2b9df4', '#005a9e'] as const },

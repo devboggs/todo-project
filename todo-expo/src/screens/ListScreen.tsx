@@ -6,7 +6,7 @@ import { TaskRow, animateLayout } from '../components/TaskRow';
 import { ThemePickerModal } from '../components/ThemePickerModal';
 import { ScenicBackground } from '../components/ScenicBackground';
 import { label, todayISO } from '../dates';
-import { DEFAULT_MY_DAY_THEME, cardShadow, getPalette } from '../theme';
+import { DEFAULT_MY_DAY_THEME, cardShadow, findThemeById, getPalette } from '../theme';
 import type { Route, SmartKey, SortKey } from '../types';
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -33,8 +33,9 @@ export function ListScreen({ smart, listId, go }: { smart?: SmartKey; listId?: s
   const [bulkMoveOpen, setBulkMoveOpen] = useState(false);
 
   const listObj = listId ? data.lists.find(l => l.id === listId) : undefined;
+  const globalTheme = findThemeById(cfg.appThemeId);
   const title = listObj ? listObj.name : SMART.find(m => m.key === smart)?.name ?? '';
-  const accent = listObj?.color ?? (smart === 'myday' ? DEFAULT_MY_DAY_THEME.accent : pal.accent);
+  const accent = listObj?.color ?? globalTheme.accent ?? DEFAULT_MY_DAY_THEME.accent;
 
   const sortBy = listObj?.sortBy ?? smartSort;
   const hideCompleted = smart === 'completed' ? false : (listObj?.hideCompleted ?? smartHideDone);

@@ -49,6 +49,7 @@ export interface AppSettings {
   soundOnComplete: boolean;
   badgeMode: BadgeMode;
   maxAttachmentMB: number;
+  appThemeId: string;
   showImportant: boolean;
   showPlanned: boolean;
   showCompleted: boolean;

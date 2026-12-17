@@ -124,10 +124,11 @@ describe('store reducer & selectors', () => {
     const sorted = sortTasks(state.tasks, 'alpha');
     assert.equal(sorted[0].title <= sorted[1].title, true);
 
-    state = reducer(state, { type: 'updateSettings', patch: { darkMode: true, badgeMode: 'dueToday', maxAttachmentMB: 512 } });
+    state = reducer(state, { type: 'updateSettings', patch: { darkMode: true, badgeMode: 'dueToday', maxAttachmentMB: 512, appThemeId: 'donespark' } });
     assert.equal(state.settings?.darkMode, true);
     assert.equal(state.settings?.badgeMode, 'dueToday');
     assert.equal(state.settings?.maxAttachmentMB, 512);
+    assert.equal(state.settings?.appThemeId, 'donespark');
 
     // Attachment size policy: 100 MB default, configurable up to 1 GB (1024 MB)
     assert.equal(isAttachmentWithinLimit(100 * 1024 * 1024, 100), true);
@@ -167,6 +168,7 @@ describe('store reducer & selectors', () => {
     assert.equal(migrated.lists[0].color, '#2564cf');
     assert.equal(migrated.tasks[0].steps.length, 0);
     assert.equal(migrated.settings?.maxAttachmentMB, 100);
+    assert.equal(migrated.settings?.appThemeId, 'tidyday-dawn');
   });
 
   it('groups Planned tasks into Overdue, Today, Tomorrow, Next 7 days, Later', () => {

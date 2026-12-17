@@ -6,7 +6,7 @@ import * as Sharing from 'expo-sharing';
 import { DEFAULT_SETTINGS, useStore } from '../store';
 import { exportToCSV, exportToJSON } from '../exporter';
 import { SwipeSlider } from '../components/SwipeSlider';
-import { cardShadow, getPalette } from '../theme';
+import { WEBSITE_THEMES, cardShadow, getPalette } from '../theme';
 import type { AppSettings, BadgeMode, Route } from '../types';
 
 const BADGE_MODES: { key: BadgeMode; label: string }[] = [
@@ -59,7 +59,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
     <View style={[s.row, { backgroundColor: pal.card }, cardShadow]}>
       <View style={s.rowLeft}>
         <Ionicons name={icon} size={18} color={color} />
-        <Text style={[s.txt, { color: pal.text }]}>{label}</Text>
+        <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">{label}</Text>
       </View>
       <Switch value={value} onValueChange={onValueChange} trackColor={{ true: pal.accent }} />
     </View>
@@ -73,6 +73,22 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
       </Pressable>
       <Text style={[s.h1, { color: pal.text }]}>Settings</Text>
       <ScrollView contentContainerStyle={s.pad}>
+        <Text style={[s.sec, { color: pal.muted }]}>APP THEME</Text>
+        {WEBSITE_THEMES.map(th => {
+          const active = cfg.appThemeId === th.id;
+          return (
+            <Pressable key={th.id} style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => set({ appThemeId: th.id })}>
+              <View style={s.rowLeft}>
+                <View style={[s.themeDot, { backgroundColor: th.stops[0] }]}>
+                  <View style={[s.themeInnerDot, { backgroundColor: th.accent }]} />
+                </View>
+                <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">{th.name}</Text>
+              </View>
+              {active && <Ionicons name="checkmark" size={18} color={th.accent} />}
+            </Pressable>
+          );
+        })}
+
         <Text style={[s.sec, { color: pal.muted }]}>GENERAL</Text>
         <Toggle icon="moon-outline" color={pal.accent} label="Dark mode" value={cfg.darkMode} onValueChange={v => set({ darkMode: v })} />
         <Toggle icon="volume-high-outline" color={pal.accent} label="Play completion sound" value={cfg.soundOnComplete} onValueChange={v => set({ soundOnComplete: v })} />
@@ -80,7 +96,9 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         <Text style={[s.sec, { color: pal.muted }]}>APP BADGE COUNT</Text>
         {BADGE_MODES.map(b => (
           <Pressable key={b.key} style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => set({ badgeMode: b.key })}>
-            <Text style={[s.txt, { color: pal.text }]}>{b.label}</Text>
+            <View style={s.rowLeft}>
+              <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">{b.label}</Text>
+            </View>
             {cfg.badgeMode === b.key && <Ionicons name="checkmark" size={18} color={pal.accent} />}
           </Pressable>
         ))}
@@ -88,7 +106,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         <Text style={[s.sec, { color: pal.muted }]}>ATTACHMENTS</Text>
         <View style={[s.sliderCard, { backgroundColor: pal.card }, cardShadow]}>
           <View style={s.sliderTop}>
-            <Text style={[s.txt, { color: pal.text }]}>Max attachment size</Text>
+            <Text style={[s.txt, { color: pal.text, flex: 1 }]} numberOfLines={1}>Max attachment size</Text>
             <Text style={[s.valTxt, { color: pal.accent }]}>
               {cfg.maxAttachmentMB >= 1024 ? '1.0 GB' : `${cfg.maxAttachmentMB} MB`}
             </Text>
@@ -115,25 +133,25 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => go({ name: 'import' })}>
           <View style={s.rowLeft}>
             <Ionicons name="download-outline" size={18} color={pal.accent} />
-            <Text style={[s.txt, { color: pal.text }]}>Import from Microsoft To Do / CSV</Text>
+            <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">Import from Microsoft To Do / CSV</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={pal.muted} />
         </Pressable>
         <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => void runExport('json')}>
           <View style={s.rowLeft}>
             <Ionicons name="cloud-download-outline" size={18} color={pal.accent} />
-            <Text style={[s.txt, { color: pal.text }]}>Export Full Backup (JSON)</Text>
+            <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">Export Full Backup (JSON)</Text>
           </View>
           <Ionicons name="share-outline" size={18} color={pal.muted} />
         </Pressable>
         <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={() => void runExport('csv')}>
           <View style={s.rowLeft}>
             <Ionicons name="document-text-outline" size={18} color={pal.accent} />
-            <Text style={[s.txt, { color: pal.text }]}>Export Tasks Spreadsheet (CSV)</Text>
+            <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">Export Tasks Spreadsheet (CSV)</Text>
           </View>
           <Ionicons name="share-outline" size={18} color={pal.muted} />
         </Pressable>
-        {!!exportMsg && <Text style={[s.exportMsg, { color: pal.accent }]}>{exportMsg}</Text>}
+        {!!exportMsg && <Text style={[s.exportMsg, { color: pal.accent }]} numberOfLines={1}>{exportMsg}</Text>}
 
         <Text style={[s.sec, { color: pal.muted }]}>SMART LISTS</Text>
         <Toggle icon="star-outline" color="#c4314b" label="Important" value={cfg.showImportant} onValueChange={v => set({ showImportant: v })} />
@@ -153,8 +171,10 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 12, paddingBottom: 32 },
   sec: { fontSize: 12, marginTop: 14, marginBottom: 6, marginLeft: 4, letterSpacing: 0.5 },
   row: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  txt: { fontSize: 15 },
+  rowLeft: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 12 },
+  txt: { fontSize: 15, flexShrink: 1, textAlign: 'left' },
+  themeDot: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  themeInnerDot: { width: 9, height: 9, borderRadius: 4.5 },
   sliderCard: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 6 },
   sliderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   valTxt: { fontSize: 14, fontWeight: '700' },

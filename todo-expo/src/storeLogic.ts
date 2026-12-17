@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundOnComplete: true,
   badgeMode: 'myday',
   maxAttachmentMB: 100,
+  appThemeId: 'tidyday-dawn',
   showImportant: true,
   showPlanned: true,
   showCompleted: true,
@@ -156,7 +157,11 @@ export function migrateData(raw: unknown): AppData | null {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     lists: lists.length > 0 ? lists : seed().lists,
     tasks,
-    settings: { ...DEFAULT_SETTINGS, ...rawSettings },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...rawSettings,
+      appThemeId: typeof rawSettings.appThemeId === 'string' && rawSettings.appThemeId ? rawSettings.appThemeId : 'tidyday-dawn',
+    },
   };
 }
 
