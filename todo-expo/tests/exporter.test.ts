@@ -2,14 +2,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { exportToCSV, exportToJSON } from '../src/exporter';
 import { parseImportText } from '../src/importer';
-import { seed } from '../src/storeLogic';
+import { CURRENT_SCHEMA_VERSION, seed } from '../src/storeLogic';
 
 describe('exporter', () => {
   it('exports valid JSON backup containing lists, tasks, and schemaVersion', () => {
     const data = seed();
     const raw = exportToJSON(data);
     const parsed = JSON.parse(raw);
-    assert.equal(parsed.schemaVersion, 1);
+    assert.equal(parsed.schemaVersion, CURRENT_SCHEMA_VERSION);
     assert.equal(parsed.lists.length, data.lists.length);
     assert.equal(parsed.tasks.length, data.tasks.length);
   });

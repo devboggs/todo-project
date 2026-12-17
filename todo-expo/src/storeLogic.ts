@@ -4,7 +4,7 @@ import { addDays, nextDue, todayISO } from './dates';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
@@ -133,21 +133,26 @@ export function migrateData(raw: unknown): AppData | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   if (!Array.isArray(obj.lists) || !Array.isArray(obj.tasks)) return null;
+  const prevVersion = typeof obj.schemaVersion === 'number' ? obj.schemaVersion : 0;
+  const oldSeedColors = new Set(['#2564cf', '#038387', '#107c10', '#5c2d91']);
 
-  const lists: TaskList[] = obj.lists
+  let lists: TaskList[] = obj.lists
     .filter((l): l is TaskList => Boolean(l && typeof l === 'object' && 'id' in l && 'name' in l))
     .map(l => ({
       id: String(l.id),
       name: String(l.name),
       group: typeof l.group === 'string' ? l.group : '',
-      color: typeof l.color === 'string' ? l.color : undefined,
+      color:
+        typeof l.color === 'string' && !(prevVersion < 2 && oldSeedColors.has(l.color.toLowerCase()))
+          ? l.color
+          : undefined,
       backgroundImage: typeof l.backgroundImage === 'string' ? l.backgroundImage : undefined,
       isChecklist: Boolean(l.isChecklist),
       sortBy: l.sortBy,
       hideCompleted: Boolean(l.hideCompleted),
     }));
 
-  const tasks: Task[] = obj.tasks
+  let tasks: Task[] = obj.tasks
     .filter((t): t is Task => Boolean(t && typeof t === 'object' && 'id' in t && 'title' in t))
     .map(t => ({
       ...blank(String(t.title), String(t.listId ?? lists[0]?.id ?? 'tasks')),
@@ -155,6 +160,26 @@ export function migrateData(raw: unknown): AppData | null {
       steps: Array.isArray(t.steps) ? t.steps : [],
       attachments: Array.isArray(t.attachments) ? t.attachments : [],
     }));
+
+  // v1 -> v2: replace legacy Home/Groceries seed with Checklists (Daily Checklist + Weekly Checklists)
+  if (prevVersion < 2) {
+    const hasLegacyGroceries = lists.some(l => l.id === 'groceries' && l.group === 'Home');
+    const hasDaily = lists.some(l => l.id === 'daily-checklist');
+    if (hasLegacyGroceries && !hasDaily) {
+      lists = lists.filter(l => l.id !== 'groceries');
+      tasks = tasks.filter(t => t.listId !== 'groceries');
+      lists.push(
+        { id: 'daily-checklist', name: 'Daily Checklist', group: 'Checklists', isChecklist: true },
+        { id: 'weekly-checklist', name: 'Weekly Checklists', group: 'Checklists', isChecklist: true }
+      );
+      tasks.push(
+        blank('Morning review', 'daily-checklist'),
+        blank('Check calendar', 'daily-checklist'),
+        blank('Review upcoming week', 'weekly-checklist'),
+        blank('Clear completed items', 'weekly-checklist')
+      );
+    }
+  }
 
   const rawSettings = (obj.settings && typeof obj.settings === 'object' ? obj.settings : {}) as Partial<AppSettings>;
   return {

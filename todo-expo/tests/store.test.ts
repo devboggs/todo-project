@@ -176,6 +176,21 @@ describe('store reducer & selectors', () => {
     assert.equal(migrated.tasks[0].steps.length, 0);
     assert.equal(migrated.settings?.maxAttachmentMB, 100);
     assert.equal(migrated.settings?.appThemeId, 'tidyday-dawn');
+
+    // v1 seed with old hardcoded colors + Home/Groceries migrates to v2 Checklists & inherits global theme
+    const v1 = {
+      schemaVersion: 1,
+      lists: [
+        { id: 'tasks', name: 'Tasks', group: '', color: '#2564cf' },
+        { id: 'groceries', name: 'Groceries', group: 'Home', color: '#107c10' },
+      ],
+      tasks: [{ id: 'g1', title: 'Buy milk', listId: 'groceries' }],
+    };
+    const v2 = migrateData(v1)!;
+    assert.equal(v2.lists.find(l => l.id === 'tasks')?.color, undefined);
+    assert.equal(v2.lists.some(l => l.id === 'groceries'), false);
+    assert.equal(v2.lists.some(l => l.id === 'daily-checklist' && l.group === 'Checklists'), true);
+    assert.equal(v2.lists.some(l => l.id === 'weekly-checklist' && l.group === 'Checklists'), true);
   });
 
   it('groups Planned tasks into Overdue, Today, Tomorrow, Next 7 days, Later', () => {
