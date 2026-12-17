@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, SMART, isAttachmentWithinLimit, useStore } from '../s
 import { Check, Star, animateLayout } from '../components/TaskRow';
 import { DateTimePickerField } from '../components/DateTimePickerField';
 import { ScenicBackground } from '../components/ScenicBackground';
-import { CATEGORIES, cardShadow, findThemeById, getPalette } from '../theme';
+import { CATEGORIES, LIST_COLORS, cardShadow, findThemeById, getPalette } from '../theme';
 import type { Repeat, Route, SmartKey, Task } from '../types';
 
 const REPEATS: Repeat[] = ['', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
@@ -19,6 +19,9 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
   const [step, setStep] = useState('');
   const [moveOpen, setMoveOpen] = useState(false);
   const [attachErr, setAttachErr] = useState('');
+  const [addingCat, setAddingCat] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatColor, setNewCatColor] = useState('#0e7490');
 
   const t = data.tasks.find(x => x.id === taskId);
   const back = () => go({ name: 'list', ...from });
@@ -162,7 +165,7 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
             <Text style={[s.fldTxt, { color: pal.text }]} numberOfLines={1}>Categories</Text>
           </View>
           <View style={s.catRow}>
-            {CATEGORIES.map(c => {
+            {[...CATEGORIES, ...(data.customCategories ?? [])].map(c => {
               const active = (t.categories ?? []).includes(c.name);
               return (
                 <Pressable
@@ -181,7 +184,48 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
                 </Pressable>
               );
             })}
+            <Pressable
+              onPress={() => setAddingCat(v => !v)}
+              style={[s.catPill, { borderColor: pal.border, borderStyle: 'dashed' }]}
+            >
+              <Text style={{ fontSize: 12.5, fontWeight: '600', color: uiAccent }}>＋ Custom</Text>
+            </Pressable>
           </View>
+          {addingCat && (
+            <View style={s.customCatBox}>
+              <TextInput
+                style={[s.customCatIn, { borderColor: pal.border, color: pal.text }]}
+                placeholder="Category name"
+                placeholderTextColor={pal.muted}
+                value={newCatName}
+                onChangeText={setNewCatName}
+              />
+              <View style={s.customCatRow}>
+                {LIST_COLORS.slice(0, 6).map(c => (
+                  <Pressable
+                    key={c.hex}
+                    onPress={() => setNewCatColor(c.hex)}
+                    style={[s.catDot, { backgroundColor: c.hex }, newCatColor === c.hex && s.catDotOn]}
+                  />
+                ))}
+                <View style={{ flex: 1 }} />
+                <Pressable
+                  style={[s.catAddBtn, { backgroundColor: uiAccent }]}
+                  onPress={() => {
+                    const clean = newCatName.trim();
+                    if (!clean) return;
+                    dispatch({ type: 'addCustomCategory', category: { name: clean, color: newCatColor } });
+                    const cur = t.categories ?? [];
+                    if (!cur.includes(clean)) patch({ categories: [...cur, clean] });
+                    setNewCatName('');
+                    setAddingCat(false);
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Add</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
 
         {(t.attachments ?? []).map(a => (
@@ -270,6 +314,12 @@ const s = StyleSheet.create({
   catHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   catPill: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5 },
+  customCatBox: { marginTop: 10, gap: 8 },
+  customCatIn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13.5 },
+  customCatRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  catDot: { width: 22, height: 22, borderRadius: 11 },
+  catDotOn: { borderWidth: 2.5, borderColor: '#fff' },
+  catAddBtn: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
   sheetBg: { flex: 1, backgroundColor: '#0005', justifyContent: 'flex-end' },
   sheetCard: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },

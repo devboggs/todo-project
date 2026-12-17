@@ -146,11 +146,14 @@ export function TaskRow({
                 <Text style={[s.meta, { color: pal.muted }]}>{attCount}</Text>
               </View>
             )}
-            {(task.categories ?? []).map(cat => (
-              <View key={cat} style={[s.catChip, { backgroundColor: getCategoryColor(cat) }]}>
-                <Text style={s.catTxt}>{cat}</Text>
-              </View>
-            ))}
+            {(task.categories ?? []).map(cat => {
+              const customColor = (data.customCategories ?? []).find(c => c.name.toLowerCase() === cat.toLowerCase())?.color;
+              return (
+                <View key={cat} style={[s.catChip, { backgroundColor: customColor ?? getCategoryColor(cat) }]}>
+                  <Text style={s.catTxt}>{cat}</Text>
+                </View>
+              );
+            })}
           </View>
         </Pressable>
         {!selectionMode && (

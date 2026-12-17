@@ -1,5 +1,6 @@
-import type { AppData, AppSettings, Attachment, SmartKey, SortKey, Task, TaskList } from './types';
+import type { AppData, AppSettings, Attachment, CategoryDef, SmartKey, SortKey, Task, TaskList } from './types';
 import type { ImportedBundle } from './importer';
+import { CATEGORIES } from './categories';
 import { addDays, nextDue, todayISO } from './dates';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -183,11 +184,17 @@ export function migrateData(raw: unknown): AppData | null {
     }
   }
 
+  const rawCustomCats = Array.isArray(obj.customCategories) ? obj.customCategories : [];
+  const customCategories: CategoryDef[] = rawCustomCats
+    .filter((c): c is CategoryDef => Boolean(c && typeof c === 'object' && 'name' in c && 'color' in c))
+    .map(c => ({ name: String(c.name), color: String(c.color) }));
+
   const rawSettings = (obj.settings && typeof obj.settings === 'object' ? obj.settings : {}) as Partial<AppSettings>;
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     lists: lists.length > 0 ? lists : seed().lists,
     tasks,
+    customCategories,
     settings: {
       ...DEFAULT_SETTINGS,
       ...rawSettings,
@@ -219,6 +226,7 @@ export type Action =
   | { type: 'removeAttachment'; id: string; attachmentId: string }
   | { type: 'updateSettings'; patch: Partial<AppSettings> }
   | { type: 'importBundle'; bundle: ImportedBundle }
+  | { type: 'addCustomCategory'; category: CategoryDef }
   | { type: 'resetToSeed' };
 
 export function reducer(s: AppData, a: Action): AppData {
@@ -343,6 +351,16 @@ export function reducer(s: AppData, a: Action): AppData {
         })
       );
       return { ...s, lists, tasks: [...s.tasks, ...importedTasks] };
+    }
+    case 'addCustomCategory': {
+      const name = a.category.name.trim();
+      if (!name) return s;
+      const existing = [...CATEGORIES, ...(s.customCategories ?? [])];
+      if (existing.some(c => c.name.toLowerCase() === name.toLowerCase())) return s;
+      return {
+        ...s,
+        customCategories: [...(s.customCategories ?? []), { name, color: a.category.color || '#64748b' }],
+      };
     }
     case 'resetToSeed':
       return { ...seed(), settings: s.settings ?? { ...DEFAULT_SETTINGS } };

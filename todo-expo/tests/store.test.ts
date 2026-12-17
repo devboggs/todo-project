@@ -216,6 +216,12 @@ describe('store reducer & selectors', () => {
     state = reducer(state, { type: 'addList', name: 'Temp' });
     assert.equal(state.lists.some(l => l.name === 'Temp'), true);
 
+    state = reducer(state, { type: 'addCustomCategory', category: { name: 'Side Hustle', color: '#e11d48' } });
+    assert.equal(state.customCategories?.length, 1);
+    // Ignores duplicate preset or custom category names case-insensitively
+    state = reducer(state, { type: 'addCustomCategory', category: { name: 'work', color: '#000' } });
+    assert.equal(state.customCategories?.length, 1);
+
     state = reducer(state, { type: 'resetToSeed' });
     assert.equal(state.lists.some(l => l.name === 'Temp'), false);
     assert.equal(state.lists.some(l => l.id === 'daily-checklist'), true);

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+export { CATEGORIES, getCategoryColor } from './categories';
 
 export interface ScenicTheme {
   id: string;
@@ -135,18 +136,6 @@ export const WEBSITE_THEMES: ScenicTheme[] = CURATED_THEMES.filter(t =>
 
 export function findThemeById(id: string | undefined): ScenicTheme {
   return CURATED_THEMES.find(t => t.id === id) ?? DEFAULT_MY_DAY_THEME;
-}
-
-export const CATEGORIES: { name: string; color: string }[] = [
-  { name: 'Work', color: '#2564cf' },
-  { name: 'Personal', color: '#0e7490' },
-  { name: 'Errands', color: '#ca5010' },
-  { name: 'Health', color: '#107c10' },
-  { name: 'Finance', color: '#7843b6' },
-];
-
-export function getCategoryColor(name: string): string {
-  return CATEGORIES.find(c => c.name.toLowerCase() === name.toLowerCase())?.color ?? '#64748b';
 }
 
 export const LIST_COLORS = [

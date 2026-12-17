@@ -57,10 +57,16 @@ export interface AppSettings {
   showAll: boolean;
 }
 
+export interface CategoryDef {
+  name: string;
+  color: string;
+}
+
 export interface AppData {
   schemaVersion?: number;
   lists: TaskList[];
   tasks: Task[];
+  customCategories?: CategoryDef[];
   settings?: AppSettings;
 }
 
