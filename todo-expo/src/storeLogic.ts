@@ -68,7 +68,8 @@ export function searchTasks(tasks: Task[], query: string): Task[] {
     t =>
       t.title.toLowerCase().includes(q) ||
       t.note.toLowerCase().includes(q) ||
-      t.steps.some(s => s.text.toLowerCase().includes(q))
+      t.steps.some(s => s.text.toLowerCase().includes(q)) ||
+      (t.categories ?? []).some(c => c.toLowerCase().includes(q))
   );
 }
 
@@ -103,7 +104,7 @@ export function groupPlannedTasks(tasks: Task[], today = todayISO()): { title: s
 
 const blank = (title: string, listId: string, extra: Partial<Task> = {}): Task => ({
   id: uid(), title, listId, important: false, myDayDate: '', due: '', reminder: '',
-  repeat: '', note: '', steps: [], attachments: [], done: false, createdAt: Date.now(), updatedAt: Date.now(), ...extra,
+  repeat: '', note: '', steps: [], categories: [], attachments: [], done: false, createdAt: Date.now(), updatedAt: Date.now(), ...extra,
 });
 
 export const seed = (): AppData => ({
@@ -158,6 +159,7 @@ export function migrateData(raw: unknown): AppData | null {
       ...blank(String(t.title), String(t.listId ?? lists[0]?.id ?? 'tasks')),
       ...t,
       steps: Array.isArray(t.steps) ? t.steps : [],
+      categories: Array.isArray(t.categories) ? t.categories : [],
       attachments: Array.isArray(t.attachments) ? t.attachments : [],
     }));
 
@@ -216,7 +218,8 @@ export type Action =
   | { type: 'addAttachment'; id: string; attachment: Attachment }
   | { type: 'removeAttachment'; id: string; attachmentId: string }
   | { type: 'updateSettings'; patch: Partial<AppSettings> }
-  | { type: 'importBundle'; bundle: ImportedBundle };
+  | { type: 'importBundle'; bundle: ImportedBundle }
+  | { type: 'resetToSeed' };
 
 export function reducer(s: AppData, a: Action): AppData {
   const mapTask = (id: string, f: (t: Task) => Task) =>
@@ -341,5 +344,7 @@ export function reducer(s: AppData, a: Action): AppData {
       );
       return { ...s, lists, tasks: [...s.tasks, ...importedTasks] };
     }
+    case 'resetToSeed':
+      return { ...seed(), settings: s.settings ?? { ...DEFAULT_SETTINGS } };
   }
 }

@@ -3,7 +3,7 @@ import { Animated, LayoutAnimation, PanResponder, Platform, Pressable, StyleShee
 import { Ionicons } from '@expo/vector-icons';
 import type { Task } from '../types';
 import { label, todayISO } from '../dates';
-import { cardShadow, getPalette } from '../theme';
+import { cardShadow, getCategoryColor, getPalette } from '../theme';
 import { DEFAULT_SETTINGS, useStore } from '../store';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -146,6 +146,11 @@ export function TaskRow({
                 <Text style={[s.meta, { color: pal.muted }]}>{attCount}</Text>
               </View>
             )}
+            {(task.categories ?? []).map(cat => (
+              <View key={cat} style={[s.catChip, { backgroundColor: getCategoryColor(cat) }]}>
+                <Text style={s.catTxt}>{cat}</Text>
+              </View>
+            ))}
           </View>
         </Pressable>
         {!selectionMode && (
@@ -168,4 +173,6 @@ const s = StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 3 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   meta: { fontSize: 11.5 },
+  catChip: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1.5 },
+  catTxt: { color: '#fff', fontSize: 10, fontWeight: '600' },
 });

@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, SMART, isAttachmentWithinLimit, useStore } from '../s
 import { Check, Star, animateLayout } from '../components/TaskRow';
 import { DateTimePickerField } from '../components/DateTimePickerField';
 import { ScenicBackground } from '../components/ScenicBackground';
-import { cardShadow, findThemeById, getPalette } from '../theme';
+import { CATEGORIES, cardShadow, findThemeById, getPalette } from '../theme';
 import type { Repeat, Route, SmartKey, Task } from '../types';
 
 const REPEATS: Repeat[] = ['', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
@@ -156,6 +156,34 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
           <Text style={[s.fldTxt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">List: {listName}</Text>
         </Pressable>
 
+        <View style={[s.catCard, { backgroundColor: pal.card }, cardShadow]}>
+          <View style={s.catHeader}>
+            <Ionicons name="pricetag-outline" size={17} color={pal.muted} />
+            <Text style={[s.fldTxt, { color: pal.text }]} numberOfLines={1}>Categories</Text>
+          </View>
+          <View style={s.catRow}>
+            {CATEGORIES.map(c => {
+              const active = (t.categories ?? []).includes(c.name);
+              return (
+                <Pressable
+                  key={c.name}
+                  onPress={() => {
+                    const cur = t.categories ?? [];
+                    const next = active ? cur.filter(x => x !== c.name) : [...cur, c.name];
+                    patch({ categories: next });
+                  }}
+                  style={[
+                    s.catPill,
+                    { borderColor: c.color, backgroundColor: active ? c.color : 'transparent' },
+                  ]}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: '600', color: active ? '#fff' : c.color }}>{c.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
         {(t.attachments ?? []).map(a => (
           <View key={a.id} style={[s.fld, { backgroundColor: pal.card }, cardShadow]}>
             <Ionicons name="document-attach-outline" size={18} color={uiAccent} />
@@ -238,6 +266,10 @@ const s = StyleSheet.create({
   sec: { fontSize: 11.5, fontWeight: '600', color: 'rgba(255,255,255,0.88)', marginTop: 6, marginBottom: 4, marginLeft: 4, letterSpacing: 0.5 },
   titleIn: { flex: 1, fontSize: 17, fontWeight: '700' },
   stepIn: { flex: 1, fontSize: 14 },
+  catCard: { borderRadius: 10, padding: 12, marginBottom: 6 },
+  catHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  catPill: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5 },
   sheetBg: { flex: 1, backgroundColor: '#0005', justifyContent: 'flex-end' },
   sheetCard: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },

@@ -137,6 +137,18 @@ export function findThemeById(id: string | undefined): ScenicTheme {
   return CURATED_THEMES.find(t => t.id === id) ?? DEFAULT_MY_DAY_THEME;
 }
 
+export const CATEGORIES: { name: string; color: string }[] = [
+  { name: 'Work', color: '#2564cf' },
+  { name: 'Personal', color: '#0e7490' },
+  { name: 'Errands', color: '#ca5010' },
+  { name: 'Health', color: '#107c10' },
+  { name: 'Finance', color: '#7843b6' },
+];
+
+export function getCategoryColor(name: string): string {
+  return CATEGORIES.find(c => c.name.toLowerCase() === name.toLowerCase())?.color ?? '#64748b';
+}
+
 export const LIST_COLORS = [
   { name: 'Cobalt Blue', hex: '#2564cf', grad: ['#3b7be3', '#1d4ea3'] as const },
   { name: 'Sky Blue', hex: '#0078d4', grad: ['#2b9df4', '#005a9e'] as const },

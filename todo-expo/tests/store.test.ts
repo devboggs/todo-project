@@ -205,4 +205,21 @@ describe('store reducer & selectors', () => {
     const groups = groupPlannedTasks(state.tasks, today);
     assert.deepEqual(groups.map(g => g.title), ['Overdue', 'Today', 'Tomorrow', 'Next 7 days', 'Later']);
   });
+
+  it('matches categories in searchTasks and resets lists/tasks via resetToSeed', () => {
+    let state = seed();
+    const id = state.tasks[0].id;
+    state = reducer(state, { type: 'updateTask', id, patch: { categories: ['Finance', 'Work'] } });
+    assert.equal(searchTasks(state.tasks, 'finance').length, 1);
+
+    state = reducer(state, { type: 'updateSettings', patch: { darkMode: true, appThemeId: 'donespark' } });
+    state = reducer(state, { type: 'addList', name: 'Temp' });
+    assert.equal(state.lists.some(l => l.name === 'Temp'), true);
+
+    state = reducer(state, { type: 'resetToSeed' });
+    assert.equal(state.lists.some(l => l.name === 'Temp'), false);
+    assert.equal(state.lists.some(l => l.id === 'daily-checklist'), true);
+    assert.equal(state.settings?.darkMode, true);
+    assert.equal(state.settings?.appThemeId, 'donespark');
+  });
 });

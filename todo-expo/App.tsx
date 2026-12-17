@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_SETTINGS, StoreProvider, useStore } from './src/store';
@@ -43,11 +43,47 @@ class ErrorBoundary extends React.Component<
 function Root() {
   const { data, ready } = useStore();
   const [route, setRoute] = useState<Route>({ name: 'home' });
+  const { width } = useWindowDimensions();
+  const isWide = width >= 900;
   const dark = (data.settings ?? DEFAULT_SETTINGS).darkMode;
   const pal = getPalette(dark);
 
   if (!ready) {
     return <View style={[s.center, { backgroundColor: pal.bg }]}><ActivityIndicator /></View>;
+  }
+
+  if (isWide) {
+    const centerList =
+      route.name === 'list'
+        ? { smart: route.smart, listId: route.listId }
+        : route.name === 'task'
+          ? route.from
+          : { smart: 'myday' as const };
+
+    return (
+      <SafeAreaView style={[s.root, { backgroundColor: pal.bg }]}>
+        <StatusBar style="light" />
+        <View style={s.wideRow}>
+          <View style={[s.sidebar, { borderRightColor: pal.border }]}>
+            <HomeScreen go={setRoute} />
+          </View>
+          <View style={s.centerPane}>
+            {route.name === 'settings' ? (
+              <SettingsScreen go={setRoute} />
+            ) : route.name === 'import' ? (
+              <ImportScreen go={setRoute} />
+            ) : (
+              <ListScreen smart={centerList.smart} listId={centerList.listId} go={setRoute} />
+            )}
+          </View>
+          {route.name === 'task' && (
+            <View style={[s.detailPane, { borderLeftColor: pal.border }]}>
+              <TaskDetailScreen taskId={route.taskId} from={route.from} go={setRoute} />
+            </View>
+          )}
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -75,6 +111,10 @@ export default function App() {
 const s = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  wideRow: { flex: 1, flexDirection: 'row' },
+  sidebar: { width: 300, borderRightWidth: 1 },
+  centerPane: { flex: 1 },
+  detailPane: { width: 360, borderLeftWidth: 1 },
   errRoot: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#f3f2f1' },
   errTitle: { fontSize: 20, fontWeight: '700', color: '#111', marginBottom: 8 },
   errMsg: { fontSize: 14, color: '#555', textAlign: 'center', marginBottom: 20 },

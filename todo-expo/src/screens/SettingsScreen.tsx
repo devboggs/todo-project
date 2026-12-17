@@ -56,6 +56,21 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
     }
   };
 
+  const confirmReset = () => {
+    const run = () => {
+      dispatch({ type: 'resetToSeed' });
+      setExportMsg('Reset to sample lists & tasks');
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm('Replace all lists and tasks with sample data?')) run();
+      return;
+    }
+    Alert.alert('Reset to sample data', 'Replace all lists and tasks with sample data?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reset', style: 'destructive', onPress: run },
+    ]);
+  };
+
   const Toggle = ({ icon, color, label, value, onValueChange }: {
     icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: boolean; onValueChange: (v: boolean) => void;
   }) => (
@@ -155,6 +170,12 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
               <Text style={[s.txt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">Export Tasks Spreadsheet (CSV)</Text>
             </View>
             <Ionicons name="share-outline" size={18} color={pal.muted} />
+          </Pressable>
+          <Pressable style={[s.row, { backgroundColor: pal.card }, cardShadow]} onPress={confirmReset}>
+            <View style={s.rowLeft}>
+              <Ionicons name="refresh-outline" size={18} color={pal.danger} />
+              <Text style={[s.txt, { color: pal.danger }]} numberOfLines={1} ellipsizeMode="tail">Reset to sample data</Text>
+            </View>
           </Pressable>
           {!!exportMsg && <Text style={[s.exportMsg, { color: '#fff' }]} numberOfLines={1}>{exportMsg}</Text>}
 

@@ -23,6 +23,7 @@ export interface Task {
   repeat: Repeat;
   note: string;
   steps: Step[];
+  categories?: string[];
   attachments?: Attachment[];
   done: boolean;
   createdAt: number;
