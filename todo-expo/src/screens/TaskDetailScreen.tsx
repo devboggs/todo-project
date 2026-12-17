@@ -117,7 +117,7 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
 
         <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => patch({ myDayDate: myDay ? '' : new Date().toISOString().slice(0, 10) })}>
           <Ionicons name="sunny-outline" size={18} color={myDay ? pal.accent : pal.muted} />
-          <Text style={[s.fldTxt, { color: myDay ? pal.accent : pal.text }]}>
+          <Text style={[s.fldTxt, { color: myDay ? pal.accent : pal.text }]} numberOfLines={1} ellipsizeMode="tail">
             {myDay ? 'Added to My Day' : 'Add to My Day'}
           </Text>
         </Pressable>
@@ -141,14 +141,14 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
           onPress={() => patch({ repeat: REPEATS[(REPEATS.indexOf(t.repeat) + 1) % REPEATS.length] })}
         >
           <Ionicons name="repeat-outline" size={18} color={t.repeat ? pal.accent : pal.muted} />
-          <Text style={[s.fldTxt, { color: t.repeat ? pal.accent : pal.text }]}>
+          <Text style={[s.fldTxt, { color: t.repeat ? pal.accent : pal.text }]} numberOfLines={1} ellipsizeMode="tail">
             {t.repeat ? `Repeats ${t.repeat.toLowerCase()}` : 'Repeat'}
           </Text>
         </Pressable>
 
         <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => setMoveOpen(true)}>
           <Ionicons name="folder-outline" size={18} color={pal.muted} />
-          <Text style={[s.fldTxt, { color: pal.text }]}>List: {listName}</Text>
+          <Text style={[s.fldTxt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">List: {listName}</Text>
         </Pressable>
 
         {(t.attachments ?? []).map(a => (
@@ -163,7 +163,7 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
 
         <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={attachFile}>
           <Ionicons name="attach-outline" size={18} color={pal.muted} />
-          <Text style={[s.fldTxt, { color: pal.text }]}>Add file (max {cfg.maxAttachmentMB >= 1024 ? '1 GB' : `${cfg.maxAttachmentMB} MB`})</Text>
+          <Text style={[s.fldTxt, { color: pal.text }]} numberOfLines={1} ellipsizeMode="tail">Add file (max {cfg.maxAttachmentMB >= 1024 ? '1 GB' : `${cfg.maxAttachmentMB} MB`})</Text>
         </Pressable>
         {!!attachErr && <Text style={[s.errTxt, { color: pal.danger }]}>{attachErr}</Text>}
 
@@ -181,12 +181,12 @@ export function TaskDetailScreen({ taskId, from, go }: { taskId: string; from: {
 
         <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => { dispatch({ type: 'duplicateTask', id: t.id }); back(); }}>
           <Ionicons name="copy-outline" size={18} color={pal.accent} />
-          <Text style={[s.fldTxt, { color: pal.accent }]}>Duplicate task</Text>
+          <Text style={[s.fldTxt, { color: pal.accent }]} numberOfLines={1} ellipsizeMode="tail">Duplicate task</Text>
         </Pressable>
 
         <Pressable style={[s.fld, { backgroundColor: pal.card }, cardShadow]} onPress={() => { dispatch({ type: 'deleteTask', id: t.id }); back(); }}>
           <Ionicons name="trash-outline" size={18} color={pal.danger} />
-          <Text style={[s.fldTxt, { color: pal.danger }]}>Delete task</Text>
+          <Text style={[s.fldTxt, { color: pal.danger }]} numberOfLines={1} ellipsizeMode="tail">Delete task</Text>
         </Pressable>
       </ScrollView>
 
@@ -218,7 +218,7 @@ const s = StyleSheet.create({
   back: { fontSize: 16, fontWeight: '500' },
   pad: { paddingHorizontal: 12, paddingBottom: 40 },
   fld: { borderRadius: 10, padding: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  fldTxt: { fontSize: 14, flex: 0 },
+  fldTxt: { fontSize: 14, flex: 1, textAlign: 'left' },
   errTxt: { fontSize: 12.5, marginBottom: 6, marginLeft: 4 },
   sec: { fontSize: 11.5, fontWeight: '600', marginTop: 6, marginBottom: 4, marginLeft: 4, letterSpacing: 0.5 },
   titleIn: { flex: 1, fontSize: 17, fontWeight: '700' },
