@@ -109,17 +109,21 @@ const blank = (title: string, listId: string, extra: Partial<Task> = {}): Task =
 export const seed = (): AppData => ({
   schemaVersion: CURRENT_SCHEMA_VERSION,
   lists: [
-    { id: 'tasks', name: 'Tasks', group: '', color: '#2564cf' },
-    { id: 'personal', name: 'Personal', group: '', color: '#038387' },
-    { id: 'groceries', name: 'Groceries', group: 'Home', color: '#107c10' },
-    { id: 'work', name: 'Work', group: '', color: '#5c2d91' },
+    { id: 'tasks', name: 'Tasks', group: '' },
+    { id: 'personal', name: 'Personal', group: '' },
+    { id: 'daily-checklist', name: 'Daily Checklist', group: 'Checklists', isChecklist: true },
+    { id: 'weekly-checklist', name: 'Weekly Checklists', group: 'Checklists', isChecklist: true },
+    { id: 'work', name: 'Work', group: '' },
   ],
   tasks: [
     blank('Welcome! Tap me to see steps, reminders and repeats', 'personal', {
       myDayDate: todayISO(),
       steps: [{ id: uid(), text: 'Try a step', done: false }],
     }),
-    blank('Buy milk & eggs', 'groceries', { myDayDate: todayISO() }),
+    blank('Morning review', 'daily-checklist'),
+    blank('Check calendar', 'daily-checklist'),
+    blank('Review upcoming week', 'weekly-checklist'),
+    blank('Clear completed items', 'weekly-checklist'),
   ],
   settings: { ...DEFAULT_SETTINGS },
 });
@@ -136,7 +140,7 @@ export function migrateData(raw: unknown): AppData | null {
       id: String(l.id),
       name: String(l.name),
       group: typeof l.group === 'string' ? l.group : '',
-      color: typeof l.color === 'string' ? l.color : '#2564cf',
+      color: typeof l.color === 'string' ? l.color : undefined,
       backgroundImage: typeof l.backgroundImage === 'string' ? l.backgroundImage : undefined,
       isChecklist: Boolean(l.isChecklist),
       sortBy: l.sortBy,
@@ -236,7 +240,7 @@ export function reducer(s: AppData, a: Action): AppData {
       return { ...s, tasks: [...s.tasks, copy] };
     }
     case 'deleteTask': return { ...s, tasks: s.tasks.filter(t => t.id !== a.id) };
-    case 'addList': return { ...s, lists: [...s.lists, { id: uid(), name: a.name, group: a.group ?? '', color: '#2564cf' } as TaskList] };
+    case 'addList': return { ...s, lists: [...s.lists, { id: uid(), name: a.name, group: a.group ?? '' } as TaskList] };
     case 'renameList': {
       const name = a.name.trim();
       if (!name) return s;

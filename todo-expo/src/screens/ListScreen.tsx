@@ -35,7 +35,8 @@ export function ListScreen({ smart, listId, go }: { smart?: SmartKey; listId?: s
   const listObj = listId ? data.lists.find(l => l.id === listId) : undefined;
   const globalTheme = findThemeById(cfg.appThemeId);
   const title = listObj ? listObj.name : SMART.find(m => m.key === smart)?.name ?? '';
-  const accent = listObj?.color ?? globalTheme.accent ?? DEFAULT_MY_DAY_THEME.accent;
+  const scenicHex = listObj?.color ?? globalTheme.accent;
+  const accent = listObj?.color ?? (cfg.darkMode ? globalTheme.darkAccent : globalTheme.accent);
 
   const sortBy = listObj?.sortBy ?? smartSort;
   const hideCompleted = smart === 'completed' ? false : (listObj?.hideCompleted ?? smartHideDone);
@@ -308,7 +309,7 @@ export function ListScreen({ smart, listId, go }: { smart?: SmartKey; listId?: s
       </ImageBackground>
     );
   }
-  return <ScenicBackground accentHex={accent} darkMode={cfg.darkMode}>{content}</ScenicBackground>;
+  return <ScenicBackground accentHex={scenicHex} darkMode={cfg.darkMode}>{content}</ScenicBackground>;
 }
 
 const s = StyleSheet.create({

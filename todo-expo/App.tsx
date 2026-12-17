@@ -45,7 +45,6 @@ function Root() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const dark = (data.settings ?? DEFAULT_SETTINGS).darkMode;
   const pal = getPalette(dark);
-  const lightStatus = dark || route.name === 'home' || route.name === 'list';
 
   if (!ready) {
     return <View style={[s.center, { backgroundColor: pal.bg }]}><ActivityIndicator /></View>;
@@ -53,7 +52,7 @@ function Root() {
 
   return (
     <SafeAreaView style={[s.root, { backgroundColor: pal.bg }]}>
-      <StatusBar style={lightStatus ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       {route.name === 'home' && <HomeScreen go={setRoute} />}
       {route.name === 'list' && <ListScreen smart={route.smart} listId={route.listId} go={setRoute} />}
       {route.name === 'task' && <TaskDetailScreen taskId={route.taskId} from={route.from} go={setRoute} />}

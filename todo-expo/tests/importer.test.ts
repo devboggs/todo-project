@@ -45,13 +45,13 @@ describe('importer', () => {
   });
 
   it('parses Markdown checklists and merges into store without duplicating existing lists', () => {
-    const md = '# Groceries\n- [x] Apples\n- [ ] Bread\n# Travel\n- [ ] Passport';
+    const md = '# Personal\n- [x] Apples\n- [ ] Bread\n# Travel\n- [ ] Passport';
     const bundle = parseImportText(md);
     assert.equal(bundle.tasks.length, 3);
 
     const before = seed();
     const after = reducer(before, { type: 'importBundle', bundle });
-    assert.equal(after.lists.filter(l => l.name === 'Groceries').length, 1);
+    assert.equal(after.lists.filter(l => l.name === 'Personal').length, 1);
     assert.equal(after.lists.some(l => l.name === 'Travel'), true);
     assert.equal(after.tasks.length, before.tasks.length + 3);
   });

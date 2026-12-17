@@ -50,11 +50,12 @@ describe('store reducer & selectors', () => {
     state = reducer(state, { type: 'setListGroup', id: 'work', group: 'Career' });
     assert.equal(state.lists.find(l => l.id === 'work')?.group, 'Career');
 
-    state = reducer(state, { type: 'deleteList', id: 'groceries' });
-    assert.equal(state.lists.some(l => l.id === 'groceries'), false);
-    assert.equal(state.tasks.some(t => t.listId === 'groceries'), false);
+    state = reducer(state, { type: 'deleteList', id: 'daily-checklist' });
+    assert.equal(state.lists.some(l => l.id === 'daily-checklist'), false);
+    assert.equal(state.tasks.some(t => t.listId === 'daily-checklist'), false);
 
     // Deleting down to 1 list is allowed, deleting the last remaining list is blocked
+    state = reducer(state, { type: 'deleteList', id: 'weekly-checklist' });
     state = reducer(state, { type: 'deleteList', id: 'work' });
     state = reducer(state, { type: 'deleteList', id: 'personal' });
     assert.equal(state.lists.length, 1);
@@ -139,21 +140,27 @@ describe('store reducer & selectors', () => {
 
   it('supports checklist mode: resets all checks and spawns a My Day task with steps', () => {
     let state = seed();
-    state = reducer(state, { type: 'updateList', id: 'groceries', patch: { isChecklist: true } });
-    const gTask = state.tasks.find(t => t.listId === 'groceries')!;
+    const daily = state.lists.find(l => l.id === 'daily-checklist')!;
+    const weekly = state.lists.find(l => l.id === 'weekly-checklist')!;
+    assert.equal(daily.group, 'Checklists');
+    assert.equal(daily.isChecklist, true);
+    assert.equal(weekly.group, 'Checklists');
+    assert.equal(weekly.isChecklist, true);
+
+    const gTask = state.tasks.find(t => t.listId === 'daily-checklist')!;
     state = reducer(state, { type: 'toggleDone', id: gTask.id });
     assert.equal(state.tasks.find(t => t.id === gTask.id)?.done, true);
 
-    state = reducer(state, { type: 'resetListChecks', id: 'groceries' });
+    state = reducer(state, { type: 'resetListChecks', id: 'daily-checklist' });
     assert.equal(state.tasks.find(t => t.id === gTask.id)?.done, false);
 
     const beforeCount = state.tasks.length;
-    state = reducer(state, { type: 'spawnTaskFromList', id: 'groceries' });
+    state = reducer(state, { type: 'spawnTaskFromList', id: 'daily-checklist' });
     assert.equal(state.tasks.length, beforeCount + 1);
     const spawned = state.tasks[state.tasks.length - 1];
-    assert.equal(spawned.title, 'Groceries');
-    assert.equal(spawned.steps.length, 1);
-    assert.equal(spawned.steps[0].text, 'Buy milk & eggs');
+    assert.equal(spawned.title, 'Daily Checklist');
+    assert.equal(spawned.steps.length, 2);
+    assert.equal(spawned.steps[0].text, 'Morning review');
   });
 
   it('migrates legacy AsyncStorage payloads to CURRENT_SCHEMA_VERSION', () => {
@@ -165,7 +172,7 @@ describe('store reducer & selectors', () => {
     };
     const migrated = migrateData(legacy)!;
     assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
-    assert.equal(migrated.lists[0].color, '#2564cf');
+    assert.equal(migrated.lists[0].color, undefined);
     assert.equal(migrated.tasks[0].steps.length, 0);
     assert.equal(migrated.settings?.maxAttachmentMB, 100);
     assert.equal(migrated.settings?.appThemeId, 'tidyday-dawn');

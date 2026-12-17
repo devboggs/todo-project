@@ -16,10 +16,10 @@ interface Props {
 export function ScenicBackground({ accentHex, darkMode = false, children }: Props) {
   const uid = useId().replace(/:/g, '');
   const theme = findScenicTheme(accentHex);
-  const stops = darkMode ? (['#12151c', '#181e2a', '#1f2838'] as const) : theme.stops;
-  const sunOpacity = darkMode ? 0.16 : 0.46;
-  const hill1 = darkMode ? 'rgba(0,0,0,0.32)' : theme.hill1;
-  const hill2 = darkMode ? 'rgba(0,0,0,0.48)' : theme.hill2;
+  const stops = darkMode ? theme.darkStops : theme.stops;
+  const sunOpacity = darkMode ? 0.22 : 0.46;
+  const hill1 = darkMode ? 'rgba(0,0,0,0.34)' : theme.hill1;
+  const hill2 = darkMode ? 'rgba(0,0,0,0.50)' : theme.hill2;
 
   return (
     <View style={s.flex}>

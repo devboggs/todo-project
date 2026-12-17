@@ -21,6 +21,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   const cfg = { ...DEFAULT_SETTINGS, ...data.settings };
   const pal = getPalette(cfg.darkMode);
   const activeTheme = findThemeById(cfg.appThemeId);
+  const uiAccent = cfg.darkMode ? activeTheme.darkAccent : activeTheme.accent;
 
   const [name, setName] = useState('');
   const [query, setQuery] = useState('');
@@ -69,7 +70,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   const ListRow = ({ l }: { l: TaskList }) => (
     <View style={[s.row, { backgroundColor: pal.card }, cardShadow]}>
       <Pressable style={s.rowMain} onPress={() => go({ name: 'list', listId: l.id })}>
-        <Ionicons name={l.isChecklist ? 'checkbox-outline' : 'list-outline'} size={20} color={l.color ?? activeTheme.accent} />
+        <Ionicons name={l.isChecklist ? 'checkbox-outline' : 'list-outline'} size={20} color={l.color ?? uiAccent} />
         <Text style={[s.txt, { color: pal.text }]}>{l.name}</Text>
         <Text style={[s.n, { color: pal.muted }]}>{open(l.id) || ''}</Text>
       </Pressable>
